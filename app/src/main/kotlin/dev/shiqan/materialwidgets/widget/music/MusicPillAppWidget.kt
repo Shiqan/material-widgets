@@ -60,20 +60,8 @@ class MusicPillAppWidget : BaseMusicAppWidget(
 ) {
     @Composable
     override fun MusicContent(prefs: Preferences, albumArtBitmap: Bitmap?) {
-        val hasLive = prefs[MusicAppWidget.KEY_HAS_LIVE_SESSION] ?: false
         val isPlaying = prefs[MusicAppWidget.KEY_IS_PLAYING] ?: false
-        val liveTitle = prefs[MusicAppWidget.KEY_LIVE_TITLE]
-        val liveArtist = prefs[MusicAppWidget.KEY_LIVE_ARTIST]
-        val trackIndex = prefs[MusicAppWidget.KEY_TRACK_INDEX]
-
-        val (title, subtitle) = when {
-            hasLive && !liveTitle.isNullOrBlank() -> liveTitle to (liveArtist ?: "Tap to Play")
-            trackIndex != null -> {
-                val sample = SAMPLE_MUSIC_QUEUE[trackIndex.mod(SAMPLE_MUSIC_QUEUE.size)]
-                sample.title to sample.artist
-            }
-            else -> "No Music Playing" to "Tap to Play"
-        }
+        val (title, subtitle) = resolveTitleAndSubtitleFromPrefs(prefs)
 
         MusicPillWidgetContent(
             title = title,
@@ -81,6 +69,24 @@ class MusicPillAppWidget : BaseMusicAppWidget(
             albumArtBitmap = albumArtBitmap,
             isPlaying = isPlaying,
         )
+    }
+
+    internal companion object {
+        fun resolveTitleAndSubtitleFromPrefs(prefs: Preferences): Pair<String, String> {
+            val hasLive = prefs[MusicAppWidget.KEY_HAS_LIVE_SESSION] ?: false
+            val liveTitle = prefs[MusicAppWidget.KEY_LIVE_TITLE]
+            val liveArtist = prefs[MusicAppWidget.KEY_LIVE_ARTIST]
+            val trackIndex = prefs[MusicAppWidget.KEY_TRACK_INDEX]
+
+            return when {
+                hasLive && !liveTitle.isNullOrBlank() -> liveTitle to (liveArtist ?: "Tap to Play")
+                trackIndex != null -> {
+                    val sample = SAMPLE_MUSIC_QUEUE[trackIndex.mod(SAMPLE_MUSIC_QUEUE.size)]
+                    sample.title to sample.artist
+                }
+                else -> "No Music Playing" to "Tap to Play"
+            }
+        }
     }
 
     @Composable

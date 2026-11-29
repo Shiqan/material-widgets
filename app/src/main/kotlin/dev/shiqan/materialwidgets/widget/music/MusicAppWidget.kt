@@ -205,21 +205,7 @@ class MusicAppWidget : BaseMusicAppWidget(
 ) {
     @Composable
     override fun MusicContent(prefs: Preferences, albumArtBitmap: Bitmap?) {
-        val hasLive = prefs[KEY_HAS_LIVE_SESSION] ?: false
-        val track = if (hasLive && !prefs[KEY_LIVE_TITLE].isNullOrBlank()) {
-            MusicTrack(
-                title = prefs[KEY_LIVE_TITLE] ?: "Unknown Track",
-                artist = prefs[KEY_LIVE_ARTIST] ?: "Unknown Artist",
-                album = prefs[KEY_LIVE_ALBUM] ?: "",
-                elapsedLabel = prefs[KEY_LIVE_ELAPSED] ?: "0:00",
-                durationLabel = prefs[KEY_LIVE_DURATION] ?: "--:--",
-                progress = prefs[KEY_LIVE_PROGRESS] ?: 0f,
-                isLiveSession = true,
-            )
-        } else {
-            val trackIndex = (prefs[KEY_TRACK_INDEX] ?: 0).mod(SAMPLE_MUSIC_QUEUE.size)
-            SAMPLE_MUSIC_QUEUE[trackIndex]
-        }
+        val track = resolveTrackFromPrefs(prefs)
 
         MusicWidgetContent(
             track = track,
@@ -270,6 +256,24 @@ class MusicAppWidget : BaseMusicAppWidget(
         val KEY_LIVE_PACKAGE = stringPreferencesKey("music_live_package")
         val KEY_HAS_ALBUM_ART = booleanPreferencesKey("music_has_album_art")
         val KEY_ART_REVISION = intPreferencesKey("music_art_revision")
+
+        internal fun resolveTrackFromPrefs(prefs: Preferences): MusicTrack {
+            val hasLive = prefs[KEY_HAS_LIVE_SESSION] ?: false
+            return if (hasLive && !prefs[KEY_LIVE_TITLE].isNullOrBlank()) {
+                MusicTrack(
+                    title = prefs[KEY_LIVE_TITLE] ?: "Unknown Track",
+                    artist = prefs[KEY_LIVE_ARTIST] ?: "Unknown Artist",
+                    album = prefs[KEY_LIVE_ALBUM] ?: "",
+                    elapsedLabel = prefs[KEY_LIVE_ELAPSED] ?: "0:00",
+                    durationLabel = prefs[KEY_LIVE_DURATION] ?: "--:--",
+                    progress = prefs[KEY_LIVE_PROGRESS] ?: 0f,
+                    isLiveSession = true,
+                )
+            } else {
+                val trackIndex = (prefs[KEY_TRACK_INDEX] ?: 0).mod(SAMPLE_MUSIC_QUEUE.size)
+                SAMPLE_MUSIC_QUEUE[trackIndex]
+            }
+        }
     }
 }
 

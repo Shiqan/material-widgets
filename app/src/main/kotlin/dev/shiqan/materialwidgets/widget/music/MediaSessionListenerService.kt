@@ -316,7 +316,7 @@ object MediaSessionControllerHelper {
         }
     }
 
-    private fun formatDurationMs(ms: Long): String {
+    internal fun formatDurationMs(ms: Long): String {
         val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
         val minutes = totalSeconds / 60L
         val seconds = totalSeconds % 60L
