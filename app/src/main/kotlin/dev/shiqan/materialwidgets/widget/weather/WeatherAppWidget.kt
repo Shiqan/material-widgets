@@ -544,7 +544,7 @@ object WeatherRepository {
         else -> 2
     }
 
-    private fun uvLabel(uv: Double): String = when {
+    internal fun uvLabel(uv: Double): String = when {
         uv < 3.0 -> "Low"
         uv < 6.0 -> "Mod"
         uv < 8.0 -> "High"
