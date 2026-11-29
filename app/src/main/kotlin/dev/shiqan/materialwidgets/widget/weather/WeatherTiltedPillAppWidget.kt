@@ -1,14 +1,10 @@
 package dev.shiqan.materialwidgets.widget.weather
 
-import android.appwidget.AppWidgetManager
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.datastore.preferences.core.Preferences
 import androidx.glance.ColorFilter
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
@@ -16,15 +12,9 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.PreviewSizeMode
-import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.appWidgetBackground
-import androidx.glance.appwidget.provideContent
-import androidx.glance.background
-import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
@@ -32,14 +22,12 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
-import androidx.glance.state.GlanceStateDefinition
-import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
-import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 
 class WeatherTiltedPillAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = WeatherTiltedPillAppWidget()
@@ -54,57 +42,17 @@ class WeatherTiltedPillReverseAppWidgetReceiver : GlanceAppWidgetReceiver() {
  */
 abstract class BaseWeatherTiltedPillAppWidget(
     private val reverseTilt: Boolean,
-) : GlanceAppWidget() {
-    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
-    override val sizeMode: SizeMode = SizeMode.Exact
-    override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val isPreviewPin = runCatching {
-            GlanceAppWidgetManager(context).getAppWidgetId(id) == AppWidgetManager.INVALID_APPWIDGET_ID
-        }.getOrDefault(false)
-        if (!isPreviewPin) {
-            WeatherRepository.syncIfStale(context)
-        }
-        val fallbackSnapshot = WeatherRepository.getCachedWeather(context)
-        val fallbackFahrenheit = WeatherRepository.isFahrenheit(context)
-
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val useFahrenheit = prefs[WeatherAppWidget.KEY_USE_FAHRENHEIT] ?: fallbackFahrenheit
-            val weather = WeatherRepository.resolveSnapshotFromPrefs(prefs, fallbackSnapshot)
-
-            MaterialYouGlanceTheme {
-                WeatherTiltedPillWidgetContent(
-                    weather = weather,
-                    useFahrenheit = useFahrenheit,
-                    reverseTilt = reverseTilt,
-                )
-            }
-        }
-    }
-
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val snapshot = WeatherRepository.getCachedWeather(context)
-        val useFahrenheit = WeatherRepository.isFahrenheit(context)
-        provideContent {
-            MaterialYouGlanceTheme {
-                WeatherTiltedPillWidgetContent(
-                    weather = snapshot,
-                    useFahrenheit = useFahrenheit,
-                    reverseTilt = reverseTilt,
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(
-        context: Context,
-        glanceId: GlanceId,
-        appWidgetId: Int,
-        throwable: Throwable,
-    ) {
-        showWidgetErrorFallback(context, appWidgetId, "Tilted weather pill error")
+) : BaseWeatherAppWidget(
+    previewSize = DpSize(160.dp, 160.dp),
+    errorMessage = "Tilted weather pill error",
+) {
+    @Composable
+    override fun WeatherContent(weather: WeatherSnapshot, useFahrenheit: Boolean) {
+        WeatherTiltedPillWidgetContent(
+            weather = weather,
+            useFahrenheit = useFahrenheit,
+            reverseTilt = reverseTilt,
+        )
     }
 }
 
@@ -152,9 +100,9 @@ fun WeatherTiltedPillWidgetContent(
             modifier = GlanceModifier
                 .size(containerSize)
                 .appWidgetBackground()
-                .background(
-                    imageProvider = ImageProvider(pillBackground),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.secondaryContainer),
+                .scallopedBackground(
+                    pillBackground,
+                    GlanceTheme.colors.secondaryContainer,
                 )
                 .clickable(actionRunCallback<CycleWeatherAction>()),
         ) {
