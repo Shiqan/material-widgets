@@ -103,7 +103,7 @@ object StorageRamReader {
         )
     }
 
-    private fun computeUsage(totalBytes: Long, availBytes: Long): Triple<Float, Float, Int> {
+    internal fun computeUsage(totalBytes: Long, availBytes: Long): Triple<Float, Float, Int> {
         val total = totalBytes.coerceAtLeast(1L)
         val avail = availBytes.coerceIn(0L, total)
         val used = (total - avail).coerceAtLeast(0L)
