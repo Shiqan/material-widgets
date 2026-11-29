@@ -1,8 +1,6 @@
 package dev.shiqan.materialwidgets.widget.calendar
 
 import android.content.Context
-import android.content.Intent
-import android.provider.AlarmClock
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
@@ -13,6 +11,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -47,6 +46,7 @@ import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidget
 import dev.shiqan.materialwidgets.widget.clock.ToggleClockFormatAction
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -111,9 +111,7 @@ fun CircleClockWidgetContent(
     val dayOfWeek = now.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()))
     val dateMonth = now.format(DateTimeFormatter.ofPattern("dd MMMM", Locale.getDefault()))
 
-    val alarmIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val alarmAction = actionStartActivity(alarmClockIntent())
 
     Box(
         contentAlignment = Alignment.Center,
@@ -127,27 +125,7 @@ fun CircleClockWidgetContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Top Day-of-Week Pill ("Thursday")
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .height(28.dp)
-                    .background(GlanceTheme.colors.secondaryContainer)
-                    .cornerRadius(14.dp)
-                    .clickable(actionStartActivity(alarmIntent)),
-            ) {
-                Text(
-                    text = dayOfWeek,
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                    ),
-                    maxLines = 1,
-                )
-            }
+            CircleClockDatePill(text = dayOfWeek, onClick = alarmAction)
 
             Spacer(modifier = GlanceModifier.height(6.dp))
 
@@ -183,28 +161,35 @@ fun CircleClockWidgetContent(
 
             Spacer(modifier = GlanceModifier.height(6.dp))
 
-            // Bottom Date Pill ("31 January")
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .height(28.dp)
-                    .background(GlanceTheme.colors.secondaryContainer)
-                    .cornerRadius(14.dp)
-                    .clickable(actionStartActivity(alarmIntent)),
-            ) {
-                Text(
-                    text = dateMonth,
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                    ),
-                    maxLines = 1,
-                )
-            }
+            CircleClockDatePill(text = dateMonth, onClick = alarmAction)
         }
+    }
+}
+
+@Composable
+private fun CircleClockDatePill(
+    text: String,
+    onClick: Action,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = GlanceModifier
+            .fillMaxWidth()
+            .height(28.dp)
+            .background(GlanceTheme.colors.secondaryContainer)
+            .cornerRadius(14.dp)
+            .clickable(onClick),
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                color = GlanceTheme.colors.onSecondaryContainer,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+            ),
+            maxLines = 1,
+        )
     }
 }
 

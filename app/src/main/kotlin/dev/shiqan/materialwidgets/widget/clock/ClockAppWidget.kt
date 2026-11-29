@@ -1,8 +1,6 @@
 package dev.shiqan.materialwidgets.widget.clock
 
 import android.content.Context
-import android.content.Intent
-import android.provider.AlarmClock
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
@@ -54,6 +52,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -103,19 +103,24 @@ class ClockAppWidget : GlanceAppWidget() {
     }
 }
 
-class ToggleClockFormatAction : ActionCallback {
+abstract class BaseToggleClockFormatAction(
+    private val createWidget: () -> GlanceAppWidget,
+) : ActionCallback {
     override suspend fun onAction(
         context: Context,
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
+        val default24Hour = DateFormat.is24HourFormat(context)
         updateAppWidgetState(context, glanceId) { prefs ->
-            val current = prefs[ClockAppWidget.KEY_USE_24_HOUR] ?: false
+            val current = prefs[ClockAppWidget.KEY_USE_24_HOUR] ?: default24Hour
             prefs[ClockAppWidget.KEY_USE_24_HOUR] = !current
         }
-        ClockAppWidget().update(context, glanceId)
+        createWidget().update(context, glanceId)
     }
 }
+
+class ToggleClockFormatAction : BaseToggleClockFormatAction(::ClockAppWidget)
 
 @Composable
 fun ClockWidgetContent(
@@ -131,9 +136,7 @@ fun ClockWidgetContent(
     val fullDateText = now.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
     val zoneName = ZoneId.systemDefault().id.substringAfterLast('/').replace('_', ' ')
 
-    val alarmIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val alarmIntent = alarmClockIntent()
 
     when {
         // Compact 2x1 pill layout
@@ -200,9 +203,9 @@ fun ClockWidgetContent(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(cookieSize)
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.primaryContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_cookie,
+                            GlanceTheme.colors.primaryContainer,
                         )
                         .clickable(actionStartActivity(alarmIntent)),
                 ) {
@@ -307,9 +310,9 @@ fun ClockWidgetContent(
                     modifier = GlanceModifier
                         .size(cookieSize)
                         .appWidgetBackground()
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.primaryContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_cookie,
+                            GlanceTheme.colors.primaryContainer,
                         )
                         .clickable(actionRunCallback<ToggleClockFormatAction>()),
                 ) {

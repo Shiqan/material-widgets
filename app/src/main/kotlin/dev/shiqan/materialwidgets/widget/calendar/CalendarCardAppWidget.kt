@@ -1,18 +1,13 @@
 package dev.shiqan.materialwidgets.widget.calendar
 
-import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
-import android.provider.CalendarContract
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -34,7 +29,6 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
-import androidx.glance.layout.width
 import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
 import androidx.glance.text.FontWeight
@@ -43,6 +37,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -99,13 +95,7 @@ fun CalendarCardWidgetContent(today: LocalDate = LocalDate.now()) {
     val dayNameFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
     val dayNumFormatter = DateTimeFormatter.ofPattern("dd", Locale.getDefault())
 
-    val calendarIntent = Intent(Intent.ACTION_VIEW).apply {
-        data = ContentUris.withAppendedId(
-            CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),
-            System.currentTimeMillis(),
-        )
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val calendarIntent = calendarViewIntent()
 
     Column(
         modifier = GlanceModifier
@@ -147,28 +137,12 @@ fun CalendarCardWidgetContent(today: LocalDate = LocalDate.now()) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Yesterday
-            Column(
+            AdjacentDayColumn(
+                date = yesterday,
+                dayNameFormatter = dayNameFormatter,
+                dayNumFormatter = dayNumFormatter,
                 modifier = GlanceModifier.defaultWeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = yesterday.format(dayNameFormatter),
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                )
-                Text(
-                    text = yesterday.format(dayNumFormatter),
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                )
-            }
+            )
 
             // Today inside 12-Lobe Scalloped Badge
             val size = LocalSize.current
@@ -177,9 +151,9 @@ fun CalendarCardWidgetContent(today: LocalDate = LocalDate.now()) {
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
                     .size(badgeSize)
-                    .background(
-                        imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                    .scallopedBackground(
+                        R.drawable.bg_scalloped_badge_12,
+                        GlanceTheme.colors.tertiaryContainer,
                     ),
             ) {
                 Column(
@@ -205,29 +179,43 @@ fun CalendarCardWidgetContent(today: LocalDate = LocalDate.now()) {
                 }
             }
 
-            // Tomorrow
-            Column(
+            AdjacentDayColumn(
+                date = tomorrow,
+                dayNameFormatter = dayNameFormatter,
+                dayNumFormatter = dayNumFormatter,
                 modifier = GlanceModifier.defaultWeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = tomorrow.format(dayNameFormatter),
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                )
-                Text(
-                    text = tomorrow.format(dayNumFormatter),
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                )
-            }
+            )
         }
+    }
+}
+
+@Composable
+private fun AdjacentDayColumn(
+    date: LocalDate,
+    dayNameFormatter: DateTimeFormatter,
+    dayNumFormatter: DateTimeFormatter,
+    modifier: GlanceModifier = GlanceModifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = date.format(dayNameFormatter),
+            style = TextStyle(
+                color = GlanceTheme.colors.onSecondaryContainer,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Normal,
+            ),
+        )
+        Text(
+            text = date.format(dayNumFormatter),
+            style = TextStyle(
+                color = GlanceTheme.colors.onSecondaryContainer,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+        )
     }
 }
 

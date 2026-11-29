@@ -1,9 +1,6 @@
 package dev.shiqan.materialwidgets.widget.clock
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
-import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
@@ -20,7 +17,6 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
@@ -50,6 +46,8 @@ import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.system.BatteryStatusReader
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -72,9 +70,7 @@ class ClockBatteryPillAppWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(240.dp, 140.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val isPreviewPin = runCatching {
-            GlanceAppWidgetManager(context).getAppWidgetId(id) == AppWidgetManager.INVALID_APPWIDGET_ID
-        }.getOrDefault(false)
+        val packageName = if (isPreviewPin(context, id)) null else context.packageName
         val default24Hour = DateFormat.is24HourFormat(context)
 
         provideContent {
@@ -88,7 +84,7 @@ class ClockBatteryPillAppWidget : GlanceAppWidget() {
                 ClockBatteryPillWidgetContent(
                     use24Hour = use24Hour,
                     batteryPercent = batteryPercent,
-                    packageName = if (isPreviewPin) null else context.packageName,
+                    packageName = packageName,
                 )
             }
         }
@@ -152,9 +148,7 @@ fun ClockBatteryPillWidgetContent(
     val timePattern = if (use24Hour) "HH:mm" else "h:mm"
     val timeText = now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault()))
 
-    val alarmIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val alarmIntent = alarmClockIntent()
 
     Column(
         modifier = GlanceModifier

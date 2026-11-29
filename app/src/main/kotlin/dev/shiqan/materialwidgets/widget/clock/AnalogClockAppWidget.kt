@@ -1,21 +1,17 @@
 package dev.shiqan.materialwidgets.widget.clock
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.provider.AlarmClock
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -25,14 +21,12 @@ import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
@@ -41,7 +35,10 @@ import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
 import dev.shiqan.materialwidgets.widget.util.calculateWidgetMemoryCapBytes
+import dev.shiqan.materialwidgets.widget.util.isPreviewPin
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDate
 import java.time.LocalTime
@@ -67,26 +64,10 @@ class AnalogClockAppWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val isPreviewPin = runCatching {
-            GlanceAppWidgetManager(context).getAppWidgetId(id) == AppWidgetManager.INVALID_APPWIDGET_ID
-        }.getOrDefault(false)
-
-        val dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault()))
-        val textColor = ContextCompat.getColor(context, R.color.widget_preview_on_secondary_container)
-        val dotColor = ContextCompat.getColor(context, R.color.widget_preview_primary)
-        val hourColor = ContextCompat.getColor(context, R.color.widget_preview_on_secondary_container)
-        val minuteColor = ContextCompat.getColor(context, R.color.widget_preview_primary)
-
-        // Decode/render the shared dial overlay bitmap once before provideContent so SizeMode.Exact
-        // deduplicates the bitmap across orientations and stays well within the widget memory cap.
-        val overlayBitmap = createAnalogDialOverlayBitmap(
+        val previewPin = isPreviewPin(context, id)
+        val (dateLabel, overlayBitmap) = renderDialOverlay(
             context = context,
-            dateLabel = dateLabel,
-            textColor = textColor,
-            dotColor = dotColor,
-            staticHandsTime = if (isPreviewPin) LocalTime.now() else null,
-            hourHandColor = hourColor,
-            minuteHandColor = minuteColor,
+            staticHandsTime = if (previewPin) LocalTime.now() else null,
         )
 
         provideContent {
@@ -94,27 +75,16 @@ class AnalogClockAppWidget : GlanceAppWidget() {
                 AnalogClockWidgetContent(
                     dateLabel = dateLabel,
                     overlayBitmap = overlayBitmap,
-                    packageName = if (isPreviewPin) null else context.packageName,
+                    packageName = if (previewPin) null else context.packageName,
                 )
             }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault()))
-        val textColor = ContextCompat.getColor(context, R.color.widget_preview_on_secondary_container)
-        val dotColor = ContextCompat.getColor(context, R.color.widget_preview_primary)
-        val hourColor = ContextCompat.getColor(context, R.color.widget_preview_on_secondary_container)
-        val minuteColor = ContextCompat.getColor(context, R.color.widget_preview_primary)
-
-        val previewBitmap = createAnalogDialOverlayBitmap(
+        val (dateLabel, previewBitmap) = renderDialOverlay(
             context = context,
-            dateLabel = dateLabel,
-            textColor = textColor,
-            dotColor = dotColor,
             staticHandsTime = LocalTime.of(10, 10),
-            hourHandColor = hourColor,
-            minuteHandColor = minuteColor,
         )
 
         provideContent {
@@ -126,6 +96,25 @@ class AnalogClockAppWidget : GlanceAppWidget() {
                 )
             }
         }
+    }
+
+    private fun renderDialOverlay(
+        context: Context,
+        staticHandsTime: LocalTime?,
+    ): Pair<String, Bitmap> {
+        val dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault()))
+        val textColor = ContextCompat.getColor(context, R.color.widget_preview_on_secondary_container)
+        val dotColor = ContextCompat.getColor(context, R.color.widget_preview_primary)
+        // Decode/render the shared dial overlay bitmap once before provideContent so SizeMode.Exact
+        // deduplicates the bitmap across orientations and stays well within the widget memory cap.
+        val bitmap = createAnalogDialOverlayBitmap(
+            context = context,
+            dateLabel = dateLabel,
+            textColor = textColor,
+            dotColor = dotColor,
+            staticHandsTime = staticHandsTime,
+        )
+        return dateLabel to bitmap
     }
 
     override fun onCompositionError(
@@ -226,9 +215,7 @@ fun AnalogClockWidgetContent(
 ) {
     val size = LocalSize.current
     val cookieSize = size.width.coerceAtMost(size.height)
-    val alarmIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val alarmIntent = alarmClockIntent()
 
     Box(
         contentAlignment = Alignment.Center,
@@ -239,9 +226,9 @@ fun AnalogClockWidgetContent(
             modifier = GlanceModifier
                 .size(cookieSize)
                 .appWidgetBackground()
-                .background(
-                    imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.secondaryContainer),
+                .scallopedBackground(
+                    R.drawable.bg_scalloped_badge_12,
+                    GlanceTheme.colors.secondaryContainer,
                 )
                 .clickable(actionStartActivity(alarmIntent)),
         ) {

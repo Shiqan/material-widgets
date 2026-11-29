@@ -1,25 +1,18 @@
 package dev.shiqan.materialwidgets.widget.calendar
 
-import android.appwidget.AppWidgetManager
-import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
-import android.provider.CalendarContract
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
@@ -44,6 +37,9 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.isPreviewPin
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -64,15 +60,11 @@ class DatePillAppWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(190.dp, 76.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val isPreviewPin = runCatching {
-            GlanceAppWidgetManager(context).getAppWidgetId(id) == AppWidgetManager.INVALID_APPWIDGET_ID
-        }.getOrDefault(false)
+        val packageName = if (isPreviewPin(context, id)) null else context.packageName
 
         provideContent {
             MaterialYouGlanceTheme {
-                DatePillWidgetContent(
-                    packageName = if (isPreviewPin) null else context.packageName,
-                )
+                DatePillWidgetContent(packageName = packageName)
             }
         }
     }
@@ -108,13 +100,7 @@ fun DatePillWidgetContent(
     val monthText = today.format(DateTimeFormatter.ofPattern("MMM", Locale.getDefault()))
     val weekdayText = today.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()))
 
-    val calendarIntent = Intent(Intent.ACTION_VIEW).apply {
-        data = ContentUris.withAppendedId(
-            CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),
-            System.currentTimeMillis(),
-        )
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val calendarIntent = calendarViewIntent()
 
     Row(
         modifier = GlanceModifier
@@ -130,9 +116,9 @@ fun DatePillWidgetContent(
             contentAlignment = Alignment.Center,
             modifier = GlanceModifier
                 .size(badgeSize)
-                .background(
-                    imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                .scallopedBackground(
+                    R.drawable.bg_scalloped_badge_12,
+                    GlanceTheme.colors.tertiaryContainer,
                 ),
         ) {
             if (packageName != null) {

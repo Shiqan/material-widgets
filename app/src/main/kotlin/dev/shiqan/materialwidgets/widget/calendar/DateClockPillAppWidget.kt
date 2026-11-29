@@ -1,10 +1,6 @@
 package dev.shiqan.materialwidgets.widget.calendar
 
-import android.appwidget.AppWidgetManager
-import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
-import android.provider.CalendarContract
 import android.text.format.DateFormat
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
@@ -12,27 +8,21 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
@@ -52,8 +42,12 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
+import dev.shiqan.materialwidgets.widget.clock.BaseToggleClockFormatAction
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidget
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.isPreviewPin
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -75,9 +69,7 @@ class DateClockPillAppWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(320.dp, 76.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val isPreviewPin = runCatching {
-            GlanceAppWidgetManager(context).getAppWidgetId(id) == AppWidgetManager.INVALID_APPWIDGET_ID
-        }.getOrDefault(false)
+        val packageName = if (isPreviewPin(context, id)) null else context.packageName
         val default24Hour = DateFormat.is24HourFormat(context)
 
         provideContent {
@@ -86,7 +78,7 @@ class DateClockPillAppWidget : GlanceAppWidget() {
             MaterialYouGlanceTheme {
                 DateClockPillWidgetContent(
                     use24Hour = use24Hour,
-                    packageName = if (isPreviewPin) null else context.packageName,
+                    packageName = packageName,
                 )
             }
         }
@@ -114,20 +106,7 @@ class DateClockPillAppWidget : GlanceAppWidget() {
     }
 }
 
-class ToggleDateClockPillFormatAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val default24Hour = DateFormat.is24HourFormat(context)
-        updateAppWidgetState(context, glanceId) { prefs ->
-            val current = prefs[ClockAppWidget.KEY_USE_24_HOUR] ?: default24Hour
-            prefs[ClockAppWidget.KEY_USE_24_HOUR] = !current
-        }
-        DateClockPillAppWidget().update(context, glanceId)
-    }
-}
+class ToggleDateClockPillFormatAction : BaseToggleClockFormatAction(::DateClockPillAppWidget)
 
 @Composable
 fun DateClockPillWidgetContent(
@@ -145,13 +124,7 @@ fun DateClockPillWidgetContent(
     val hourText = now.format(DateTimeFormatter.ofPattern(hourPattern, Locale.getDefault()))
     val minuteText = now.format(DateTimeFormatter.ofPattern("mm", Locale.getDefault()))
 
-    val calendarIntent = Intent(Intent.ACTION_VIEW).apply {
-        data = ContentUris.withAppendedId(
-            CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),
-            System.currentTimeMillis(),
-        )
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val calendarIntent = calendarViewIntent()
 
     Row(
         modifier = GlanceModifier
@@ -205,9 +178,9 @@ fun DateClockPillWidgetContent(
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
                     .size(badgeSize)
-                    .background(
-                        imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.primaryContainer),
+                    .scallopedBackground(
+                        R.drawable.bg_scalloped_badge_12,
+                        GlanceTheme.colors.primaryContainer,
                     ),
             ) {
                 if (packageName != null) {
@@ -234,9 +207,9 @@ fun DateClockPillWidgetContent(
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
                     .size(badgeSize)
-                    .background(
-                        imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                    .scallopedBackground(
+                        R.drawable.bg_scalloped_badge_12,
+                        GlanceTheme.colors.tertiaryContainer,
                     ),
             ) {
                 if (packageName != null) {
