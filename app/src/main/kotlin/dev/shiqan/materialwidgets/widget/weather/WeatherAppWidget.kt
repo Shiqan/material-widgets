@@ -17,16 +17,15 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -53,6 +52,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.refreshWidgetPreview
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
@@ -661,29 +661,6 @@ class WeatherAppWidget : BaseWeatherAppWidget(
     }
 }
 
-/**
- * Refreshes live weather data for the configured city when tapping the badge or city pill.
- */
-class CycleWeatherAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        WeatherRepository.fetchAndSyncWeather(context)
-    }
-}
-
-class ToggleTemperatureUnitAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        WeatherRepository.toggleTemperatureUnit(context)
-    }
-}
-
 fun formatTemp(celsius: Int, useFahrenheit: Boolean): String {
     val value = if (useFahrenheit) ((celsius * 9.0 / 5.0) + 32.0).roundToInt() else celsius
     return "$value°"
@@ -695,6 +672,13 @@ fun WeatherWidgetContent(
     useFahrenheit: Boolean = false,
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openWeatherAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = WidgetLaunchTrampolineActivity.TARGET_WEATHER,
+        ),
+    )
     val unitLabel = if (useFahrenheit) "F" else "C"
 
     if (size.width >= 240.dp) {
@@ -707,6 +691,7 @@ fun WeatherWidgetContent(
                 .appWidgetBackground()
                 .background(GlanceTheme.colors.secondaryContainer)
                 .cornerRadius(28.dp)
+                .clickable(openWeatherAction)
                 .padding(if (isCompactHeight) 12.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -721,8 +706,7 @@ fun WeatherWidgetContent(
                             modifier = GlanceModifier
                                 .background(GlanceTheme.colors.primaryContainer)
                                 .cornerRadius(12.dp)
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                                .clickable(actionRunCallback<CycleWeatherAction>()),
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
                         ) {
                             Text(
                                 text = weather.city,
@@ -754,7 +738,6 @@ fun WeatherWidgetContent(
                                 fontSize = if (isCompactHeight) 32.sp else 36.sp,
                                 fontWeight = FontWeight.Bold,
                             ),
-                            modifier = GlanceModifier.clickable(actionRunCallback<ToggleTemperatureUnitAction>()),
                         )
                         Spacer(modifier = GlanceModifier.width(8.dp))
                         Text(
@@ -768,7 +751,7 @@ fun WeatherWidgetContent(
                     }
                 }
 
-                // Scalloped sun/weather badge + refresh action
+                // Scalloped sun/weather badge
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
@@ -776,12 +759,11 @@ fun WeatherWidgetContent(
                         .scallopedBackground(
                             R.drawable.bg_scalloped_cookie,
                             GlanceTheme.colors.tertiaryContainer,
-                        )
-                        .clickable(actionRunCallback<CycleWeatherAction>()),
+                        ),
                 ) {
                     Image(
                         provider = ImageProvider(weather.iconRes),
-                        contentDescription = "Refresh ${weather.condition}",
+                        contentDescription = weather.condition,
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onTertiaryContainer),
                         modifier = GlanceModifier.size(badgeSize / 2),
                     )
@@ -866,6 +848,7 @@ fun WeatherWidgetContent(
                 .appWidgetBackground()
                 .background(GlanceTheme.colors.secondaryContainer)
                 .cornerRadius(28.dp)
+                .clickable(openWeatherAction)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -900,12 +883,11 @@ fun WeatherWidgetContent(
                         .scallopedBackground(
                             R.drawable.bg_scalloped_cookie,
                             GlanceTheme.colors.tertiaryContainer,
-                        )
-                        .clickable(actionRunCallback<CycleWeatherAction>()),
+                        ),
                 ) {
                     Image(
                         provider = ImageProvider(weather.iconRes),
-                        contentDescription = "Refresh ${weather.condition}",
+                        contentDescription = weather.condition,
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onTertiaryContainer),
                         modifier = GlanceModifier.size(22.dp),
                     )
@@ -925,9 +907,7 @@ fun WeatherWidgetContent(
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    modifier = GlanceModifier
-                        .defaultWeight()
-                        .clickable(actionRunCallback<ToggleTemperatureUnitAction>()),
+                    modifier = GlanceModifier.defaultWeight(),
                 )
 
                 Box(
@@ -935,8 +915,7 @@ fun WeatherWidgetContent(
                     modifier = GlanceModifier
                         .background(GlanceTheme.colors.primaryContainer)
                         .cornerRadius(12.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                        .clickable(actionRunCallback<CycleWeatherAction>()),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = "${formatTemp(weather.highCelsius, useFahrenheit)}/${formatTemp(weather.lowCelsius, useFahrenheit)}",

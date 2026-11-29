@@ -9,11 +9,12 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -27,6 +28,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 
 class WeatherTiltedPillAppWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -67,6 +69,13 @@ fun WeatherTiltedPillWidgetContent(
     reverseTilt: Boolean = false,
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openWeatherAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = WidgetLaunchTrampolineActivity.TARGET_WEATHER,
+        ),
+    )
     val containerSize = size.width.coerceAtMost(size.height).coerceAtLeast(110.dp)
     val lobeInset = containerSize * 0.11f
     val lobeBoxSize = containerSize * 0.44f
@@ -104,7 +113,7 @@ fun WeatherTiltedPillWidgetContent(
                     pillBackground,
                     GlanceTheme.colors.secondaryContainer,
                 )
-                .clickable(actionRunCallback<CycleWeatherAction>()),
+                .clickable(openWeatherAction),
         ) {
             // Upper tilted lobe: current weather icon
             Box(
@@ -115,20 +124,18 @@ fun WeatherTiltedPillWidgetContent(
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = GlanceModifier
-                        .size(lobeBoxSize)
-                        .clickable(actionRunCallback<CycleWeatherAction>()),
+                    modifier = GlanceModifier.size(lobeBoxSize),
                 ) {
                     if (weather.iconRes == R.drawable.ic_weather_sunny) {
                         Image(
                             provider = ImageProvider(R.drawable.ic_weather_sun_scalloped),
-                            contentDescription = "Refresh ${weather.condition}",
+                            contentDescription = weather.condition,
                             modifier = GlanceModifier.size(iconSize),
                         )
                     } else {
                         Image(
                             provider = ImageProvider(weather.iconRes),
-                            contentDescription = "Refresh ${weather.condition}",
+                            contentDescription = weather.condition,
                             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
                             modifier = GlanceModifier.size(iconSize),
                         )
@@ -145,9 +152,7 @@ fun WeatherTiltedPillWidgetContent(
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = GlanceModifier
-                        .size(lobeBoxSize)
-                        .clickable(actionRunCallback<ToggleTemperatureUnitAction>()),
+                    modifier = GlanceModifier.size(lobeBoxSize),
                 ) {
                     Text(
                         text = formatTemp(weather.tempCelsius, useFahrenheit),

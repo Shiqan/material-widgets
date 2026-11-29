@@ -9,11 +9,12 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -33,6 +34,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -65,6 +67,13 @@ fun WeatherPillWidgetContent(
     today: LocalDate = LocalDate.now(),
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openWeatherAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = WidgetLaunchTrampolineActivity.TARGET_WEATHER,
+        ),
+    )
     val pillRadius = (size.height / 2).coerceAtLeast(36.dp)
     val badgeSize = (size.height - 28.dp).coerceIn(68.dp, 108.dp)
     val dateLabel = today.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
@@ -75,17 +84,16 @@ fun WeatherPillWidgetContent(
             .appWidgetBackground()
             .background(GlanceTheme.colors.secondaryContainer)
             .cornerRadius(pillRadius)
+            .clickable(openWeatherAction)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Scalloped sun / weather badge (tap to refresh live weather)
+        // Left: Scalloped sun / weather badge
         if (weather.iconRes == R.drawable.ic_weather_sunny) {
             Image(
                 provider = ImageProvider(R.drawable.ic_weather_sun_scalloped),
-                contentDescription = "Refresh ${weather.condition}",
-                modifier = GlanceModifier
-                    .size(badgeSize)
-                    .clickable(actionRunCallback<CycleWeatherAction>()),
+                contentDescription = weather.condition,
+                modifier = GlanceModifier.size(badgeSize),
             )
         } else {
             Box(
@@ -95,12 +103,11 @@ fun WeatherPillWidgetContent(
                     .scallopedBackground(
                         R.drawable.bg_scalloped_cookie,
                         GlanceTheme.colors.tertiaryContainer,
-                    )
-                    .clickable(actionRunCallback<CycleWeatherAction>()),
+                    ),
             ) {
                 Image(
                     provider = ImageProvider(weather.iconRes),
-                    contentDescription = "Refresh ${weather.condition}",
+                    contentDescription = weather.condition,
                     colorFilter = ColorFilter.tint(GlanceTheme.colors.onTertiaryContainer),
                     modifier = GlanceModifier.size(badgeSize * 0.48f),
                 )
@@ -123,7 +130,6 @@ fun WeatherPillWidgetContent(
                     fontWeight = FontWeight.Medium,
                 ),
                 maxLines = 1,
-                modifier = GlanceModifier.clickable(actionRunCallback<CycleWeatherAction>()),
             )
 
             Text(
@@ -134,7 +140,6 @@ fun WeatherPillWidgetContent(
                     fontWeight = FontWeight.Bold,
                 ),
                 maxLines = 1,
-                modifier = GlanceModifier.clickable(actionRunCallback<ToggleTemperatureUnitAction>()),
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
