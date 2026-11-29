@@ -26,7 +26,7 @@ A modern, native Android widget pack built with **Kotlin**, **Jetpack Compose**,
   - Current temperature, condition icon, location, high/low range, and interactive refresh/condition cycling (`WeatherAppWidget`, `WeatherPillAppWidget`, `WeatherTiltedPillAppWidget`, `WeatherTiltedPillReverseAppWidget`).
   - Adapts across `2x2` (compact summary) and `4x2`+ (hourly / multi-metric pills for humidity, wind, UV, and forecast).
 - **Material You Music / Media Widgets**
-  - Expressive album art header with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by `MediaSessionListenerService`, Glance `ActionCallback`, and `DataStore` (`MusicAppWidget`, `MusicPillAppWidget`).
+  - Expressive album art header with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by `MediaSessionListenerService`, Glance `ActionCallback`, and `DataStore` (`MusicAppWidget`, `MusicPillAppWidget`, `MusicMinimalPillAppWidget`, `MusicMinimalPillReverseAppWidget`).
 - **Battery & System Widgets**
   - Live battery status, storage, and RAM usage cards and pills (`BatteryAppWidget`, `StorageRamAppWidget`, `StoragePillAppWidget`, `RamPillAppWidget`).
 - **Quick Buttons / Toggles**
@@ -53,15 +53,21 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 | **Date & Clock Pill** | <img src=".github/screenshots/date-clock-pill.png" alt="Date and Clock Pill (Light)" width="280" /> | <img src=".github/screenshots/date-clock-pill-dark.png" alt="Date and Clock Pill (Dark)" width="280" /> |
 | **Vertical Clock Pill** | <img src=".github/screenshots/vertical-clock-pill.png" alt="Vertical Clock Pill (Light)" width="150" /> | <img src=".github/screenshots/vertical-clock-pill-dark.png" alt="Vertical Clock Pill (Dark)" width="150" /> |
 
-### Weather & Music
+### Weather
 | Widget | Light | Dark |
 | :--- | :---: | :---: |
 | **Weather** | <img src=".github/screenshots/weather.png" alt="Weather (Light)" width="150" /> | <img src=".github/screenshots/weather-dark.png" alt="Weather (Dark)" width="150" /> |
 | **Tilted Weather Pill** | <img src=".github/screenshots/weather-tilted-pill.png" alt="Tilted Weather Pill (Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-dark.png" alt="Tilted Weather Pill (Dark)" width="150" /> |
 | **Tilted Weather Pill (Reverse)** | <img src=".github/screenshots/weather-tilted-pill-reverse.png" alt="Tilted Weather Pill (Reverse, Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-reverse-dark.png" alt="Tilted Weather Pill (Reverse, Dark)" width="150" /> |
 | **Weather Pill** | <img src=".github/screenshots/weather-pill.png" alt="Weather Pill (Light)" width="240" /> | <img src=".github/screenshots/weather-pill-dark.png" alt="Weather Pill (Dark)" width="240" /> |
+
+### Music
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
 | **Music** | <img src=".github/screenshots/music.png" alt="Music (Light)" width="300" /> | <img src=".github/screenshots/music-dark.png" alt="Music (Dark)" width="300" /> |
 | **Music Pill** | <img src=".github/screenshots/music-pill.png" alt="Music Pill (Light)" width="300" /> | <img src=".github/screenshots/music-pill-dark.png" alt="Music Pill (Dark)" width="300" /> |
+| **Minimal Music Pill** | <img src=".github/screenshots/music-minimal-pill.png" alt="Minimal Music Pill (Light)" width="175" /> | <img src=".github/screenshots/music-minimal-pill-dark.png" alt="Minimal Music Pill (Dark)" width="175" /> |
+| **Minimal Music Pill (Reverse)** | <img src=".github/screenshots/music-minimal-pill-reverse.png" alt="Minimal Music Pill (Reverse, Light)" width="175" /> | <img src=".github/screenshots/music-minimal-pill-reverse-dark.png" alt="Minimal Music Pill (Reverse, Dark)" width="175" /> |
 
 ### Battery & System
 | Widget | Light | Dark |
