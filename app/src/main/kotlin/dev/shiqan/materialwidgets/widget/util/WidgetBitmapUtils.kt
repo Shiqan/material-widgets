@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 import kotlin.math.max
 
 /**
@@ -97,13 +98,7 @@ fun cacheWidgetImageUri(
     )
     val outFile = File(File(context.cacheDir, cacheSubdir).apply { mkdirs() }, cacheFileName)
     FileOutputStream(outFile).use { out ->
-        val fmt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Bitmap.CompressFormat.WEBP_LOSSY
-        } else {
-            @Suppress("DEPRECATION")
-            Bitmap.CompressFormat.WEBP
-        }
-        sampled.compress(fmt, 85, out)
+        sampled.compressWebp(out, quality = 85)
     }
     sampled.recycle()
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
@@ -160,4 +155,17 @@ fun showWidgetErrorFallback(
         setTextViewText(android.R.id.text1, message)
     }
     AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, fallback)
+}
+
+/**
+ * Compresses this [Bitmap] as WebP to [out], using [Bitmap.CompressFormat.WEBP_LOSSY] on API 30+.
+ */
+fun Bitmap.compressWebp(out: OutputStream, quality: Int = 85): Boolean {
+    val fmt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+        @Suppress("DEPRECATION")
+        Bitmap.CompressFormat.WEBP
+    }
+    return compress(fmt, quality, out)
 }
