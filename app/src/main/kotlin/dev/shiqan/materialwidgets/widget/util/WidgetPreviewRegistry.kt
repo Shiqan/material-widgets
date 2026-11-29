@@ -28,6 +28,10 @@ import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidget
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidget
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidget
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidget
@@ -90,6 +94,8 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(WeatherTiltedPillReverseAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { WeatherTiltedPillReverseAppWidget() },
         WidgetPreviewSpec(MusicAppWidgetReceiver::class.java, DpSize(280.dp, 140.dp)) { MusicAppWidget() },
         WidgetPreviewSpec(MusicPillAppWidgetReceiver::class.java, DpSize(320.dp, 64.dp)) { MusicPillAppWidget() },
+        WidgetPreviewSpec(MusicMinimalPillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { MusicMinimalPillAppWidget() },
+        WidgetPreviewSpec(MusicMinimalPillReverseAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { MusicMinimalPillReverseAppWidget() },
         WidgetPreviewSpec(BatteryAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { BatteryAppWidget() },
         WidgetPreviewSpec(StorageRamAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { StorageRamAppWidget() },
         WidgetPreviewSpec(StoragePillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { StoragePillAppWidget() },

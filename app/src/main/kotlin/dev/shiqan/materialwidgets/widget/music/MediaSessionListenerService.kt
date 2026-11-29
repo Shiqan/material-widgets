@@ -223,6 +223,8 @@ object MediaSessionControllerHelper {
         val musicWidgets = listOf(
             MusicAppWidget() to manager.getGlanceIds(MusicAppWidget::class.java),
             MusicPillAppWidget() to manager.getGlanceIds(MusicPillAppWidget::class.java),
+            MusicMinimalPillAppWidget() to manager.getGlanceIds(MusicMinimalPillAppWidget::class.java),
+            MusicMinimalPillReverseAppWidget() to manager.getGlanceIds(MusicMinimalPillReverseAppWidget::class.java),
         )
         for ((widget, glanceIds) in musicWidgets) {
             for (glanceId in glanceIds) {

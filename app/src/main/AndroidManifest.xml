@@ -87,6 +87,30 @@
         </receiver>
 
         <receiver
+            android:name=".widget.music.MusicMinimalPillAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/music_minimal_pill_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/music_minimal_pill_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.music.MusicMinimalPillReverseAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/music_minimal_pill_reverse_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/music_minimal_pill_reverse_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".widget.calendar.CalendarCardAppWidgetReceiver"
             android:exported="true"
             android:label="@string/calendar_card_widget_name">

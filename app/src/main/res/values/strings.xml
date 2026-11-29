@@ -8,6 +8,10 @@
     <string name="music_widget_description">Expressive Material You media player widget with dynamic theme colors</string>
     <string name="music_pill_widget_name">Material You Music Pill</string>
     <string name="music_pill_widget_description">Compact 4x1 stadium pill music bar with full-height transport pill and oversized curvy play badge</string>
+    <string name="music_minimal_pill_widget_name">Material You Minimal Music Pill</string>
+    <string name="music_minimal_pill_widget_description">Minimal 2x1 music pill with play/pause button and flush-right track title</string>
+    <string name="music_minimal_pill_reverse_widget_name">Material You Minimal Music Pill (Reverse)</string>
+    <string name="music_minimal_pill_reverse_widget_description">Reversed minimal 2x1 music pill with flush-left track title and play/pause button</string>
     <string name="calendar_card_widget_name">Material You Date Card</string>
     <string name="calendar_card_widget_description">3-day strip calendar card with scalloped today badge, month, and year</string>
     <string name="circle_clock_widget_name">Material You Circle Clock</string>

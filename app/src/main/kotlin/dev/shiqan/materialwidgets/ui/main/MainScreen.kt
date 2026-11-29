@@ -104,6 +104,8 @@ import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MediaSessionControllerHelper
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidgetReceiver
@@ -796,6 +798,20 @@ private val SYSTEM_AND_MUSIC_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.MusicNote,
         colorRole = GalleryColorRole.TERTIARY,
         receiverClass = MusicPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.music_minimal_pill_widget_name,
+        subtitle = "Minimal 2x1 Pill • Play/Pause Button & Flush-Right Track Title",
+        icon = Icons.Rounded.MusicNote,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = MusicMinimalPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.music_minimal_pill_reverse_widget_name,
+        subtitle = "Reversed Minimal 2x1 Pill • Flush-Left Track Title & Play/Pause Button",
+        icon = Icons.Rounded.MusicNote,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = MusicMinimalPillReverseAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.battery_widget_name,

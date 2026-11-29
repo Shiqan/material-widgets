@@ -12,6 +12,8 @@ import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidgetReceiver
@@ -53,6 +55,8 @@ class WidgetPreviewRegistryTest {
         WeatherTiltedPillReverseAppWidgetReceiver::class.java,
         MusicAppWidgetReceiver::class.java,
         MusicPillAppWidgetReceiver::class.java,
+        MusicMinimalPillAppWidgetReceiver::class.java,
+        MusicMinimalPillReverseAppWidgetReceiver::class.java,
         BatteryAppWidgetReceiver::class.java,
         StorageRamAppWidgetReceiver::class.java,
         StoragePillAppWidgetReceiver::class.java,

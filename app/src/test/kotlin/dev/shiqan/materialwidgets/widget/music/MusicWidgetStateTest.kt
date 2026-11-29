@@ -105,4 +105,27 @@ class MusicWidgetStateTest {
             MusicPillAppWidget.resolveTitleAndSubtitleFromPrefs(livePrefs),
         )
     }
+
+    @Test
+    fun musicMinimalPillResolveTitleHandlesIdleSampleAndLiveStates() {
+        assertEquals(
+            "No Music",
+            MusicMinimalPillAppWidget.resolveTitleFromPrefs(emptyPreferences()),
+        )
+
+        val samplePrefs = preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to 1)
+        assertEquals(
+            SAMPLE_MUSIC_QUEUE[1].title,
+            MusicMinimalPillAppWidget.resolveTitleFromPrefs(samplePrefs),
+        )
+
+        val livePrefs = preferencesOf(
+            MusicAppWidget.KEY_HAS_LIVE_SESSION to true,
+            MusicAppWidget.KEY_LIVE_TITLE to "Nights",
+        )
+        assertEquals(
+            "Nights",
+            MusicMinimalPillAppWidget.resolveTitleFromPrefs(livePrefs),
+        )
+    }
 }
