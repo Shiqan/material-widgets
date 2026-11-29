@@ -52,7 +52,9 @@ import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.launchNewTaskActivity
 import dev.shiqan.materialwidgets.widget.util.refreshWidgetPreview
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import kotlin.reflect.KClass
 
@@ -192,10 +194,67 @@ object QuickToggleStyleRepository {
         }
 }
 
-abstract class BaseQuickToggleAppWidget : GlanceAppWidget() {
+abstract class BaseQuickToggleAppWidget(
+    private val toggleType: QuickToggleType,
+    private val fallbackLabel: String,
+) : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
     override val sizeMode: SizeMode = SizeMode.Exact
     override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(76.dp, 76.dp)))
+
+    protected data class ToggleVisuals(
+        @param:DrawableRes val iconRes: Int,
+        val contentDescription: String,
+        val isActive: Boolean,
+        val onClick: Action,
+    )
+
+    protected abstract fun resolvePreviewVisuals(context: Context): ToggleVisuals
+
+    protected open fun resolveGlanceVisuals(
+        context: Context,
+        prefs: Preferences,
+        previewVisuals: ToggleVisuals,
+    ): ToggleVisuals = previewVisuals
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val previewVisuals = resolvePreviewVisuals(context)
+        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, toggleType)
+        provideContent {
+            val prefs = currentState<Preferences>()
+            val visuals = resolveGlanceVisuals(context, prefs, previewVisuals)
+            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
+            MaterialYouGlanceTheme {
+                QuickToggleButtonContent(
+                    iconRes = visuals.iconRes,
+                    contentDescription = visuals.contentDescription,
+                    shape = style.toShape(),
+                    isActive = visuals.isActive,
+                    onClick = visuals.onClick,
+                )
+            }
+        }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val visuals = resolvePreviewVisuals(context)
+        val style = QuickToggleStyleRepository.getStyle(context, toggleType)
+        provideContent {
+            MaterialYouGlanceTheme {
+                QuickToggleButtonContent(
+                    iconRes = visuals.iconRes,
+                    contentDescription = visuals.contentDescription,
+                    shape = style.toShape(),
+                    isActive = visuals.isActive,
+                    onClick = visuals.onClick,
+                )
+            }
+        }
+    }
+
+    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
+        showWidgetErrorFallback(context, appWidgetId, fallbackLabel)
+    }
 
     companion object {
         val KEY_BUTTON_STYLE = stringPreferencesKey("quick_toggle_button_style")
@@ -210,61 +269,30 @@ class WifiToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = WifiToggleAppWidget()
 }
 
-class WifiToggleAppWidget : BaseQuickToggleAppWidget() {
+class WifiToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.WIFI,
+    fallbackLabel = "Wi-Fi",
+) {
     private fun readSystemWifiEnabled(context: Context): Boolean = try {
         context.applicationContext.getSystemService(WifiManager::class.java)?.isWifiEnabled ?: true
     } catch (_: Exception) {
         true
     }
 
-    private fun createClickAction(context: Context): Action =
-        actionStartActivity(
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = R.drawable.ic_toggle_wifi,
+        contentDescription = "Wi-Fi Settings",
+        isActive = readSystemWifiEnabled(context),
+        onClick = actionStartActivity(
             QuickSettingsTrampolineActivity.createIntent(
                 context = context,
                 target = QuickSettingsTrampolineActivity.TARGET_WIFI,
             ),
-        )
+        ),
+    )
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val wifiPanelAction = createClickAction(context)
-        val systemWifiEnabled = readSystemWifiEnabled(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.WIFI)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val isActive = prefs[KEY_WIFI_ACTIVE] ?: systemWifiEnabled
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_wifi,
-                    contentDescription = "Wi-Fi Settings",
-                    shape = style.toShape(),
-                    isActive = isActive,
-                    onClick = wifiPanelAction,
-                )
-            }
-        }
-    }
-
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val wifiPanelAction = createClickAction(context)
-        val systemWifiEnabled = readSystemWifiEnabled(context)
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.WIFI)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_wifi,
-                    contentDescription = "Wi-Fi Settings",
-                    shape = style.toShape(),
-                    isActive = systemWifiEnabled,
-                    onClick = wifiPanelAction,
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Wi-Fi")
-    }
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals) =
+        previewVisuals.copy(isActive = prefs[KEY_WIFI_ACTIVE] ?: previewVisuals.isActive)
 
     companion object {
         val KEY_WIFI_ACTIVE = booleanPreferencesKey("quick_toggle_wifi_active")
@@ -279,61 +307,30 @@ class DataToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DataToggleAppWidget()
 }
 
-class DataToggleAppWidget : BaseQuickToggleAppWidget() {
+class DataToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.DATA,
+    fallbackLabel = "Data",
+) {
     private fun readSystemMobileDataEnabled(context: Context): Boolean = try {
         Settings.Global.getInt(context.contentResolver, "mobile_data", 1) == 1
     } catch (_: Exception) {
         true
     }
 
-    private fun createClickAction(context: Context): Action =
-        actionStartActivity(
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = R.drawable.ic_toggle_data,
+        contentDescription = "Mobile Data Settings",
+        isActive = readSystemMobileDataEnabled(context),
+        onClick = actionStartActivity(
             QuickSettingsTrampolineActivity.createIntent(
                 context = context,
                 target = QuickSettingsTrampolineActivity.TARGET_MOBILE_DATA,
             ),
-        )
+        ),
+    )
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val dataPanelAction = createClickAction(context)
-        val systemDataEnabled = readSystemMobileDataEnabled(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.DATA)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val isActive = prefs[KEY_DATA_ACTIVE] ?: systemDataEnabled
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_data,
-                    contentDescription = "Mobile Data Settings",
-                    shape = style.toShape(),
-                    isActive = isActive,
-                    onClick = dataPanelAction,
-                )
-            }
-        }
-    }
-
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val dataPanelAction = createClickAction(context)
-        val systemDataEnabled = readSystemMobileDataEnabled(context)
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.DATA)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_data,
-                    contentDescription = "Mobile Data Settings",
-                    shape = style.toShape(),
-                    isActive = systemDataEnabled,
-                    onClick = dataPanelAction,
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Data")
-    }
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals) =
+        previewVisuals.copy(isActive = prefs[KEY_DATA_ACTIVE] ?: previewVisuals.isActive)
 
     companion object {
         val KEY_DATA_ACTIVE = booleanPreferencesKey("quick_toggle_data_active")
@@ -348,42 +345,23 @@ class FlashlightToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = FlashlightToggleAppWidget()
 }
 
-class FlashlightToggleAppWidget : BaseQuickToggleAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.FLASHLIGHT)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val isTorchOn = prefs[KEY_FLASHLIGHT_ON] ?: false
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_flashlight,
-                    contentDescription = if (isTorchOn) "Turn Flashlight Off" else "Turn Flashlight On",
-                    shape = style.toShape(),
-                    isActive = isTorchOn,
-                    onClick = actionRunCallback<ToggleFlashlightAction>(),
-                )
-            }
-        }
-    }
+class FlashlightToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.FLASHLIGHT,
+    fallbackLabel = "Torch",
+) {
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = R.drawable.ic_toggle_flashlight,
+        contentDescription = "Turn Flashlight On",
+        isActive = false,
+        onClick = actionRunCallback<ToggleFlashlightAction>(),
+    )
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.FLASHLIGHT)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_flashlight,
-                    contentDescription = "Turn Flashlight On",
-                    shape = style.toShape(),
-                    isActive = false,
-                    onClick = actionRunCallback<ToggleFlashlightAction>(),
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Torch")
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals): ToggleVisuals {
+        val isTorchOn = prefs[KEY_FLASHLIGHT_ON] ?: false
+        return previewVisuals.copy(
+            contentDescription = if (isTorchOn) "Turn Flashlight Off" else "Turn Flashlight On",
+            isActive = isTorchOn,
+        )
     }
 
     companion object {
@@ -430,7 +408,10 @@ class RotateToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RotateToggleAppWidget()
 }
 
-class RotateToggleAppWidget : BaseQuickToggleAppWidget() {
+class RotateToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.ROTATE,
+    fallbackLabel = "Rotate",
+) {
     private fun readSystemAutoRotate(context: Context): Boolean = try {
         Settings.System.getInt(
             context.contentResolver,
@@ -441,44 +422,15 @@ class RotateToggleAppWidget : BaseQuickToggleAppWidget() {
         true
     }
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val systemAutoRotate = readSystemAutoRotate(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.ROTATE)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val isRotateOn = prefs[KEY_ROTATE_ON] ?: systemAutoRotate
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_rotate,
-                    contentDescription = "Toggle Auto-Rotate",
-                    shape = style.toShape(),
-                    isActive = isRotateOn,
-                    onClick = actionRunCallback<ToggleAutoRotateAction>(),
-                )
-            }
-        }
-    }
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = R.drawable.ic_toggle_rotate,
+        contentDescription = "Toggle Auto-Rotate",
+        isActive = readSystemAutoRotate(context),
+        onClick = actionRunCallback<ToggleAutoRotateAction>(),
+    )
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val systemAutoRotate = readSystemAutoRotate(context)
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.ROTATE)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_rotate,
-                    contentDescription = "Toggle Auto-Rotate",
-                    shape = style.toShape(),
-                    isActive = systemAutoRotate,
-                    onClick = actionRunCallback<ToggleAutoRotateAction>(),
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Rotate")
-    }
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals) =
+        previewVisuals.copy(isActive = prefs[KEY_ROTATE_ON] ?: previewVisuals.isActive)
 
     companion object {
         val KEY_ROTATE_ON = booleanPreferencesKey("quick_toggle_rotate_on")
@@ -509,13 +461,7 @@ class ToggleAutoRotateAction : ActionCallback {
             }
         } else {
             // Open Display settings if system write is not granted
-            try {
-                val intent = Intent(Settings.ACTION_DISPLAY_SETTINGS).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {
-            }
+            launchNewTaskActivity(context, Settings.ACTION_DISPLAY_SETTINGS)
         }
 
         RotateToggleAppWidget().update(context, glanceId)
@@ -530,51 +476,25 @@ class BluetoothToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = BluetoothToggleAppWidget()
 }
 
-class BluetoothToggleAppWidget : BaseQuickToggleAppWidget() {
+class BluetoothToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.BLUETOOTH,
+    fallbackLabel = "Bluetooth",
+) {
     private fun readSystemBluetoothEnabled(context: Context): Boolean = try {
         context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled ?: true
     } catch (_: Exception) {
         true
     }
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val systemBtEnabled = readSystemBluetoothEnabled(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.BLUETOOTH)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val isBtOn = prefs[KEY_BLUETOOTH_ON] ?: systemBtEnabled
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_bluetooth,
-                    contentDescription = "Bluetooth Settings",
-                    shape = style.toShape(),
-                    isActive = isBtOn,
-                    onClick = actionRunCallback<ToggleBluetoothAction>(),
-                )
-            }
-        }
-    }
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = R.drawable.ic_toggle_bluetooth,
+        contentDescription = "Bluetooth Settings",
+        isActive = readSystemBluetoothEnabled(context),
+        onClick = actionRunCallback<ToggleBluetoothAction>(),
+    )
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val systemBtEnabled = readSystemBluetoothEnabled(context)
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.BLUETOOTH)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = R.drawable.ic_toggle_bluetooth,
-                    contentDescription = "Bluetooth Settings",
-                    shape = style.toShape(),
-                    isActive = systemBtEnabled,
-                    onClick = actionRunCallback<ToggleBluetoothAction>(),
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Bluetooth")
-    }
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals) =
+        previewVisuals.copy(isActive = prefs[KEY_BLUETOOTH_ON] ?: previewVisuals.isActive)
 
     companion object {
         val KEY_BLUETOOTH_ON = booleanPreferencesKey("quick_toggle_bluetooth_on")
@@ -598,13 +518,7 @@ class ToggleBluetoothAction : ActionCallback {
             prefs[BluetoothToggleAppWidget.KEY_BLUETOOTH_ON] = !current
         }
 
-        try {
-            val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            context.startActivity(intent)
-        } catch (_: Exception) {
-        }
+        launchNewTaskActivity(context, Settings.ACTION_BLUETOOTH_SETTINGS)
 
         BluetoothToggleAppWidget().update(context, glanceId)
     }
@@ -618,72 +532,48 @@ class RingerToggleAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RingerToggleAppWidget()
 }
 
-class RingerToggleAppWidget : BaseQuickToggleAppWidget() {
-    private fun readSystemRingerMode(context: Context): Int = try {
-        context.getSystemService(AudioManager::class.java)?.ringerMode
-            ?: AudioManager.RINGER_MODE_NORMAL
-    } catch (_: Exception) {
-        AudioManager.RINGER_MODE_NORMAL
-    }
+private fun readSystemRingerMode(context: Context): Int = try {
+    context.getSystemService(AudioManager::class.java)?.ringerMode
+        ?: AudioManager.RINGER_MODE_NORMAL
+} catch (_: Exception) {
+    AudioManager.RINGER_MODE_NORMAL
+}
 
-    private fun ringerVisuals(mode: Int): Triple<Int, String, Boolean> = when (mode) {
-        AudioManager.RINGER_MODE_VIBRATE -> Triple(
-            R.drawable.ic_toggle_ringer_vibrate,
-            "Ringer: Vibrate",
-            true,
-        )
-        AudioManager.RINGER_MODE_SILENT -> Triple(
-            R.drawable.ic_toggle_ringer_silent,
-            "Ringer: Silent",
-            false,
-        )
-        else -> Triple(
-            R.drawable.ic_toggle_ringer_normal,
-            "Ringer: Sound On",
-            true,
-        )
-    }
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val systemRingerMode = readSystemRingerMode(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, QuickToggleType.RINGER)
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val mode = prefs[KEY_RINGER_MODE] ?: systemRingerMode
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            val (iconRes, desc, isActive) = ringerVisuals(mode)
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = iconRes,
-                    contentDescription = desc,
-                    shape = style.toShape(),
-                    isActive = isActive,
-                    onClick = actionRunCallback<CycleRingerModeAction>(),
-                )
-            }
+class RingerToggleAppWidget : BaseQuickToggleAppWidget(
+    toggleType = QuickToggleType.RINGER,
+    fallbackLabel = "Ringer",
+) {
+    private fun visualsForMode(mode: Int): ToggleVisuals {
+        val (iconRes, desc, isActive) = when (mode) {
+            AudioManager.RINGER_MODE_VIBRATE -> Triple(
+                R.drawable.ic_toggle_ringer_vibrate,
+                "Ringer: Vibrate",
+                true,
+            )
+            AudioManager.RINGER_MODE_SILENT -> Triple(
+                R.drawable.ic_toggle_ringer_silent,
+                "Ringer: Silent",
+                false,
+            )
+            else -> Triple(
+                R.drawable.ic_toggle_ringer_normal,
+                "Ringer: Sound On",
+                true,
+            )
         }
+        return ToggleVisuals(
+            iconRes = iconRes,
+            contentDescription = desc,
+            isActive = isActive,
+            onClick = actionRunCallback<CycleRingerModeAction>(),
+        )
     }
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val systemRingerMode = readSystemRingerMode(context)
-        val style = QuickToggleStyleRepository.getStyle(context, QuickToggleType.RINGER)
-        val (iconRes, desc, isActive) = ringerVisuals(systemRingerMode)
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = iconRes,
-                    contentDescription = desc,
-                    shape = style.toShape(),
-                    isActive = isActive,
-                    onClick = actionRunCallback<CycleRingerModeAction>(),
-                )
-            }
-        }
-    }
+    override fun resolvePreviewVisuals(context: Context): ToggleVisuals =
+        visualsForMode(readSystemRingerMode(context))
 
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, "Ringer")
-    }
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals): ToggleVisuals =
+        prefs[KEY_RINGER_MODE]?.let(::visualsForMode) ?: previewVisuals
 
     companion object {
         val KEY_RINGER_MODE = intPreferencesKey("quick_toggle_ringer_mode")
@@ -772,63 +662,25 @@ class RingToggleAppWidget : BaseRingerModeButtonAppWidget(
 
 abstract class BaseRingerModeButtonAppWidget(
     private val targetMode: Int,
-    private val toggleType: QuickToggleType,
+    toggleType: QuickToggleType,
     @param:DrawableRes private val iconRes: Int,
     private val contentDescription: String,
-    private val fallbackLabel: String,
-) : BaseQuickToggleAppWidget() {
+    fallbackLabel: String,
+) : BaseQuickToggleAppWidget(toggleType = toggleType, fallbackLabel = fallbackLabel) {
 
-    private fun readSystemRingerMode(context: Context): Int = try {
-        context.getSystemService(AudioManager::class.java)?.ringerMode
-            ?: AudioManager.RINGER_MODE_NORMAL
-    } catch (_: Exception) {
-        AudioManager.RINGER_MODE_NORMAL
-    }
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val systemRingerMode = readSystemRingerMode(context)
-        val fallbackStyle = QuickToggleStyleRepository.getStyle(context, toggleType)
-        val clickAction = actionRunCallback<SetRingerModeAction>(
+    override fun resolvePreviewVisuals(context: Context) = ToggleVisuals(
+        iconRes = iconRes,
+        contentDescription = contentDescription,
+        isActive = readSystemRingerMode(context) == targetMode,
+        onClick = actionRunCallback<SetRingerModeAction>(
             actionParametersOf(SetRingerModeAction.KEY_TARGET_MODE to targetMode),
-        )
-        provideContent {
-            val prefs = currentState<Preferences>()
-            val mode = prefs[RingerToggleAppWidget.KEY_RINGER_MODE] ?: systemRingerMode
-            val style = prefs[KEY_BUTTON_STYLE]?.let(QuickButtonStyle::fromId) ?: fallbackStyle
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = iconRes,
-                    contentDescription = contentDescription,
-                    shape = style.toShape(),
-                    isActive = mode == targetMode,
-                    onClick = clickAction,
-                )
-            }
-        }
-    }
+        ),
+    )
 
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val systemRingerMode = readSystemRingerMode(context)
-        val style = QuickToggleStyleRepository.getStyle(context, toggleType)
-        val clickAction = actionRunCallback<SetRingerModeAction>(
-            actionParametersOf(SetRingerModeAction.KEY_TARGET_MODE to targetMode),
+    override fun resolveGlanceVisuals(context: Context, prefs: Preferences, previewVisuals: ToggleVisuals) =
+        previewVisuals.copy(
+            isActive = (prefs[RingerToggleAppWidget.KEY_RINGER_MODE] ?: readSystemRingerMode(context)) == targetMode,
         )
-        provideContent {
-            MaterialYouGlanceTheme {
-                QuickToggleButtonContent(
-                    iconRes = iconRes,
-                    contentDescription = contentDescription,
-                    shape = style.toShape(),
-                    isActive = systemRingerMode == targetMode,
-                    onClick = clickAction,
-                )
-            }
-        }
-    }
-
-    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
-        showWidgetErrorFallback(context, appWidgetId, fallbackLabel)
-    }
 }
 
 class SetRingerModeAction : ActionCallback {
@@ -861,13 +713,7 @@ private fun applySystemRingerMode(
         val notificationManager = context.getSystemService(NotificationManager::class.java)
         if (notificationManager != null && !notificationManager.isNotificationPolicyAccessGranted) {
             if (openPolicySettingsIfBlocked) {
-                try {
-                    val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    context.startActivity(intent)
-                } catch (_: Exception) {
-                }
+                launchNewTaskActivity(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             }
             return audioManager?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         }
@@ -877,13 +723,7 @@ private fun applySystemRingerMode(
         audioManager?.ringerMode = targetMode
     } catch (_: SecurityException) {
         if (openPolicySettingsIfBlocked) {
-            try {
-                val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {
-            }
+            launchNewTaskActivity(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
         }
     } catch (_: Exception) {
     }
@@ -956,19 +796,13 @@ fun QuickToggleButtonContent(
                 GlanceModifier
                     .size(buttonSize)
                     .appWidgetBackground()
-                    .background(
-                        imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                        colorFilter = ColorFilter.tint(containerColor),
-                    )
+                    .scallopedBackground(R.drawable.bg_scalloped_cookie, containerColor)
             }
             QuickButtonShape.SCALLOP_12 -> {
                 GlanceModifier
                     .size(buttonSize)
                     .appWidgetBackground()
-                    .background(
-                        imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                        colorFilter = ColorFilter.tint(containerColor),
-                    )
+                    .scallopedBackground(R.drawable.bg_scalloped_badge_12, containerColor)
             }
         }
 
