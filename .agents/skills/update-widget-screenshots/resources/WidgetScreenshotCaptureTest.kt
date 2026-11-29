@@ -1,15 +1,10 @@
 package dev.shiqan.materialwidgets
 
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
-import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.Process
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
@@ -28,9 +23,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.util.WidgetPreviewRegistry
-import dev.shiqan.materialwidgets.widget.util.publishAllWidgetPreviews
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,12 +50,7 @@ class WidgetScreenshotCaptureTest {
 
         scenario.onActivity { activity ->
             WindowCompat.setDecorFitsSystemWindows(activity.window, true)
-            runBlocking {
-                publishAllWidgetPreviews(activity)
-            }
         }
-
-        val appWidgetManager = AppWidgetManager.getInstance(instrumentation.targetContext)
 
         for (spec in WidgetPreviewRegistry.specs) {
             val fileSlug = spec.receiverClass.simpleName
@@ -73,6 +64,8 @@ class WidgetScreenshotCaptureTest {
             }
 
             val customPrefs = when (spec.receiverClass) {
+                MusicMinimalPillReverseAppWidgetReceiver::class.java,
+                MusicMinimalPillAppWidgetReceiver::class.java,
                 MusicPillAppWidgetReceiver::class.java,
                 MusicAppWidgetReceiver::class.java -> mutablePreferencesOf(
                     MusicAppWidget.KEY_TRACK_INDEX to 0,
@@ -81,33 +74,17 @@ class WidgetScreenshotCaptureTest {
                 else -> null
             }
 
-            var remoteViews = if (
-                customPrefs == null &&
-                spec.receiverClass != MusicAppWidgetReceiver::class.java &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-            ) {
-                runCatching {
-                    appWidgetManager.getWidgetPreview(
-                        ComponentName(instrumentation.targetContext, spec.receiverClass),
-                        Process.myUserHandle(),
-                        AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-                    )
-                }.getOrNull()
-            } else {
-                null
-            }
-
-            if (remoteViews == null) {
-                remoteViews = runBlocking {
-                    val widget = spec.createWidget()
-                    val previewState = customPrefs
-                        ?: if (widget.stateDefinition != null) emptyPreferences() else null
-                    widget.compose(
-                        context = instrumentation.targetContext,
-                        size = renderSize,
-                        state = previewState,
-                    )
-                }
+            // Always compose directly from the current APK's GlanceAppWidget so drawable IDs
+            // never go stale from cached AppWidgetManager previews across installs.
+            val remoteViews = runBlocking {
+                val widget = spec.createWidget()
+                val previewState = customPrefs
+                    ?: if (widget.stateDefinition != null) emptyPreferences() else null
+                widget.compose(
+                    context = instrumentation.targetContext,
+                    size = renderSize,
+                    state = previewState,
+                )
             }
 
             lateinit var backdrop: FrameLayout
