@@ -99,6 +99,16 @@ class WidgetPreviewRegistryTest {
                 "Expected previewSize ${spec.previewSize} in ${spec.receiverClass.simpleName}.previewSizeMode",
                 previewMode!!.sizes.contains(spec.previewSize),
             )
+            assertEquals(SizeMode.Exact, widget.sizeMode)
+        }
+    }
+
+    @Test
+    fun everyReceiverCreatesMatchingWidgetClass() {
+        for (spec in WidgetPreviewRegistry.specs) {
+            val receiver = spec.receiverClass.getDeclaredConstructor().newInstance()
+            val expectedWidgetClass = spec.createWidget()::class.java
+            assertEquals(expectedWidgetClass, receiver.glanceAppWidget::class.java)
         }
     }
 }
