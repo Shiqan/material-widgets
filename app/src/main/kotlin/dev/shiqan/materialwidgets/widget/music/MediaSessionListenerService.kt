@@ -8,7 +8,6 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
-import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
@@ -16,6 +15,7 @@ import android.service.notification.StatusBarNotification
 import android.view.KeyEvent
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
+import dev.shiqan.materialwidgets.widget.util.compressWebp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -248,42 +248,42 @@ object MediaSessionControllerHelper {
     /**
      * Dispatches Play/Pause to the active MediaSession (or falls back to system AudioManager media key).
      */
-    fun togglePlayPause(context: Context): Boolean {
-        val controller = getPrimaryMediaController(context)
-        if (controller != null) {
-            val state = controller.playbackState?.state
-            if (state == PlaybackState.STATE_PLAYING) {
+    fun togglePlayPause(context: Context): Boolean =
+        dispatchTransportOrKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { controller ->
+            if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
                 controller.transportControls.pause()
             } else {
                 controller.transportControls.play()
             }
-            return true
         }
-        return dispatchMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-    }
 
     /**
      * Dispatches Skip to Next to the active MediaSession (or falls back to system AudioManager media key).
      */
-    fun skipToNext(context: Context): Boolean {
-        val controller = getPrimaryMediaController(context)
-        if (controller != null) {
+    fun skipToNext(context: Context): Boolean =
+        dispatchTransportOrKey(context, KeyEvent.KEYCODE_MEDIA_NEXT) { controller ->
             controller.transportControls.skipToNext()
-            return true
         }
-        return dispatchMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_NEXT)
-    }
 
     /**
      * Dispatches Skip to Previous to the active MediaSession (or falls back to system AudioManager media key).
      */
-    fun skipToPrevious(context: Context): Boolean {
+    fun skipToPrevious(context: Context): Boolean =
+        dispatchTransportOrKey(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS) { controller ->
+            controller.transportControls.skipToPrevious()
+        }
+
+    private inline fun dispatchTransportOrKey(
+        context: Context,
+        keyCode: Int,
+        onController: (MediaController) -> Unit,
+    ): Boolean {
         val controller = getPrimaryMediaController(context)
         if (controller != null) {
-            controller.transportControls.skipToPrevious()
+            onController(controller)
             return true
         }
-        return dispatchMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        return dispatchMediaKeyEvent(context, keyCode)
     }
 
     private fun dispatchMediaKeyEvent(context: Context, keyCode: Int): Boolean {
@@ -299,15 +299,8 @@ object MediaSessionControllerHelper {
     private fun saveAlbumArtBitmap(bitmap: Bitmap, destFile: File): Boolean {
         return try {
             FileOutputStream(destFile).use { out ->
-                val fmt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    Bitmap.CompressFormat.WEBP_LOSSY
-                } else {
-                    @Suppress("DEPRECATION")
-                    Bitmap.CompressFormat.WEBP
-                }
-                bitmap.compress(fmt, 85, out)
+                bitmap.compressWebp(out, quality = 85)
             }
-            true
         } catch (_: Exception) {
             false
         }
