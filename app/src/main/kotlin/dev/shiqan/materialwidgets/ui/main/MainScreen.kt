@@ -3,6 +3,7 @@ package dev.shiqan.materialwidgets.ui.main
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -217,135 +219,10 @@ internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
                 DynamicThemeBanner()
             }
 
-            item {
+            items(TOP_GALLERY_WIDGETS) { entry ->
                 WidgetGalleryCard(
-                    title = stringResource(R.string.clock_widget_name),
-                    subtitle = "Scalloped Cookie (2x2), Pill (2x1), Dual Card (4x2) • 12/24h Toggle",
-                    icon = Icons.Rounded.AccessTime,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onPinClick = { pinWidget(ClockAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.clock_battery_pill_widget_name),
-                    subtitle = "Stadium Pill (3x2) • Date Header, Bold Digital Clock & Live Battery %",
-                    icon = Icons.Rounded.AccessTime,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onPinClick = { pinWidget(ClockBatteryPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.vertical_clock_pill_widget_name),
-                    subtitle = "Vertical Pill (2x2) • Oversized Time Breaking Top & Date at Bottom",
-                    icon = Icons.Rounded.AccessTime,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onPinClick = { pinWidget(VerticalClockPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.analog_clock_widget_name),
-                    subtitle = "12-Lobe Scalloped Analog Clock (2x2) • Curved Date & Rounded Hands",
-                    icon = Icons.Rounded.Schedule,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onPinClick = { pinWidget(AnalogClockAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.calendar_card_widget_name),
-                    subtitle = "3-Day Strip Calendar Card (2x2) • Scalloped Today Badge, Month & Year",
-                    icon = Icons.Rounded.CalendarMonth,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(CalendarCardAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.date_clock_pill_widget_name),
-                    subtitle = "Stadium Bar (4x1) • Full Date, Month/Year & Dual Scalloped Hour/Min Badges",
-                    icon = Icons.Rounded.CalendarMonth,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(DateClockPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.date_pill_widget_name),
-                    subtitle = "Compact Stadium Pill (2x1) • Scalloped Day Badge, Month & Weekday",
-                    icon = Icons.Rounded.CalendarMonth,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(DatePillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.circle_clock_widget_name),
-                    subtitle = "Transparent Stacked Clock & Date Pills (2x2) • Day, Time & Date",
-                    icon = Icons.Rounded.AccessTime,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(CircleClockAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.weather_widget_name),
-                    subtitle = "Live City Forecast (2x2 & 4x2) • No Location Permission • °C/°F Toggle",
-                    icon = Icons.Rounded.Cloud,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(WeatherAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.weather_pill_widget_name),
-                    subtitle = "Stadium Pill (4x2) • Scalloped Sun Badge, Date, Temp & H/L Range",
-                    icon = Icons.Rounded.WbSunny,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(WeatherPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.weather_tilted_pill_widget_name),
-                    subtitle = "45° Tilted Pill (2x2) • Pixel-Style Weather Icon & Bold Temperature",
-                    icon = Icons.Rounded.WbSunny,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(WeatherTiltedPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.weather_tilted_pill_reverse_widget_name),
-                    subtitle = "45° Reverse-Tilted Pill (2x2) • Top-Left Icon & Bottom-Right Temperature",
-                    icon = Icons.Rounded.WbSunny,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(WeatherTiltedPillReverseAppWidgetReceiver::class.java) },
+                    entry = entry,
+                    onPinClick = { pinWidget(entry.receiverClass) },
                 )
             }
 
@@ -353,69 +230,10 @@ internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
                 WeatherLocationConfigCard()
             }
 
-            item {
+            items(SYSTEM_AND_MUSIC_GALLERY_WIDGETS) { entry ->
                 WidgetGalleryCard(
-                    title = stringResource(R.string.music_widget_name),
-                    subtitle = "Live Spotify / YouTube Music MediaSession + Album Art (4x2 & 2x2)",
-                    icon = Icons.Rounded.MusicNote,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    onPinClick = { pinWidget(MusicAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.music_pill_widget_name),
-                    subtitle = "Compact 4x1 Stadium Bar • Full-Height Controls & Oversized Curvy Play Badge",
-                    icon = Icons.Rounded.MusicNote,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    onPinClick = { pinWidget(MusicPillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.battery_widget_name),
-                    subtitle = "Live Battery & Charging Gauge (2x1 Pill, 2x2 Cookie, 4x2 Dual Card) • Temp & Source",
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onPinClick = { pinWidget(BatteryAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.storage_ram_widget_name),
-                    subtitle = "Internal Storage & RAM Gauge (2x2 Dual Pill & 4x2 Segmented Cards) • Live Refresh",
-                    icon = Icons.Rounded.Memory,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(StorageRamAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.storage_pill_widget_name),
-                    subtitle = "2x1 Rounded Storage Card • Icon & Flush-Right Capacity Pill",
-                    icon = Icons.Rounded.Storage,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(StoragePillAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.ram_pill_widget_name),
-                    subtitle = "2x1 Rounded RAM Card • Flush-Left Usage Pill & Chip Icon",
-                    icon = Icons.Rounded.Memory,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onPinClick = { pinWidget(RamPillAppWidgetReceiver::class.java) },
+                    entry = entry,
+                    onPinClick = { pinWidget(entry.receiverClass) },
                 )
             }
 
@@ -426,120 +244,13 @@ internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
                 )
             }
 
-            item {
+            items(QUICK_TOGGLE_GALLERY_WIDGETS) { entry ->
+                val toggleType = entry.quickToggleType!!
                 WidgetGalleryCard(
-                    title = stringResource(R.string.wifi_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Opens Wi-Fi Quick Settings Panel",
-                    icon = Icons.Rounded.Wifi,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.WIFI] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.WIFI) },
-                    onPinClick = { pinWidget(WifiToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.data_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Opens Mobile Data / Internet Settings",
-                    icon = Icons.Rounded.SwapVert,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.DATA] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.DATA) },
-                    onPinClick = { pinWidget(DataToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.flashlight_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Toggles Camera Torch On/Off",
-                    icon = Icons.Rounded.FlashlightOn,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.FLASHLIGHT] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.FLASHLIGHT) },
-                    onPinClick = { pinWidget(FlashlightToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.rotate_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Toggles Screen Auto-Rotation",
-                    icon = Icons.Rounded.ScreenRotation,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.ROTATE] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.ROTATE) },
-                    onPinClick = { pinWidget(RotateToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.bluetooth_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Opens Bluetooth Settings & Pairing",
-                    icon = Icons.Rounded.Bluetooth,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.BLUETOOTH] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.BLUETOOTH) },
-                    onPinClick = { pinWidget(BluetoothToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.ringer_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Cycles Sound, Vibrate & Silent Modes",
-                    icon = Icons.Rounded.NotificationsActive,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.RINGER] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.RINGER) },
-                    onPinClick = { pinWidget(RingerToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.mute_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Switches Ringer to Silent / Mute Mode",
-                    icon = Icons.Rounded.NotificationsOff,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.MUTE] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.MUTE) },
-                    onPinClick = { pinWidget(MuteToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.vibrate_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Switches Ringer to Vibrate Mode",
-                    icon = Icons.Rounded.Vibration,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.VIBRATE] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.VIBRATE) },
-                    onPinClick = { pinWidget(VibrateToggleAppWidgetReceiver::class.java) },
-                )
-            }
-
-            item {
-                WidgetGalleryCard(
-                    title = stringResource(R.string.ring_toggle_widget_name),
-                    subtitle = "1x1 Quick Button • Switches Ringer to Normal / Sound Mode",
-                    icon = Icons.Rounded.NotificationsActive,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    selectedStyle = quickToggleStyles[QuickToggleType.RING] ?: QuickButtonStyle.DEFAULT,
-                    onToggleStyle = { toggleQuickStyle(QuickToggleType.RING) },
-                    onPinClick = { pinWidget(RingToggleAppWidgetReceiver::class.java) },
+                    entry = entry,
+                    selectedStyle = quickToggleStyles[toggleType] ?: QuickButtonStyle.DEFAULT,
+                    onToggleStyle = { toggleQuickStyle(toggleType) },
+                    onPinClick = { pinWidget(entry.receiverClass) },
                 )
             }
 
@@ -971,6 +682,248 @@ private fun QuickButtonsStyleConfigCard(
             }
         }
     }
+}
+
+private enum class GalleryColorRole { PRIMARY, SECONDARY, TERTIARY }
+
+private data class WidgetGalleryEntry(
+    @param:StringRes val titleRes: Int,
+    val subtitle: String,
+    val icon: ImageVector,
+    val colorRole: GalleryColorRole,
+    val receiverClass: Class<out GlanceAppWidgetReceiver>,
+    val quickToggleType: QuickToggleType? = null,
+)
+
+private val TOP_GALLERY_WIDGETS = listOf(
+    WidgetGalleryEntry(
+        titleRes = R.string.clock_widget_name,
+        subtitle = "Scalloped Cookie (2x2), Pill (2x1), Dual Card (4x2) • 12/24h Toggle",
+        icon = Icons.Rounded.AccessTime,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = ClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.clock_battery_pill_widget_name,
+        subtitle = "Stadium Pill (3x2) • Date Header, Bold Digital Clock & Live Battery %",
+        icon = Icons.Rounded.AccessTime,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = ClockBatteryPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.vertical_clock_pill_widget_name,
+        subtitle = "Vertical Pill (2x2) • Oversized Time Breaking Top & Date at Bottom",
+        icon = Icons.Rounded.AccessTime,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = VerticalClockPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.analog_clock_widget_name,
+        subtitle = "12-Lobe Scalloped Analog Clock (2x2) • Curved Date & Rounded Hands",
+        icon = Icons.Rounded.Schedule,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = AnalogClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.calendar_card_widget_name,
+        subtitle = "3-Day Strip Calendar Card (2x2) • Scalloped Today Badge, Month & Year",
+        icon = Icons.Rounded.CalendarMonth,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = CalendarCardAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.date_clock_pill_widget_name,
+        subtitle = "Stadium Bar (4x1) • Full Date, Month/Year & Dual Scalloped Hour/Min Badges",
+        icon = Icons.Rounded.CalendarMonth,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = DateClockPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.date_pill_widget_name,
+        subtitle = "Compact Stadium Pill (2x1) • Scalloped Day Badge, Month & Weekday",
+        icon = Icons.Rounded.CalendarMonth,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = DatePillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.circle_clock_widget_name,
+        subtitle = "Transparent Stacked Clock & Date Pills (2x2) • Day, Time & Date",
+        icon = Icons.Rounded.AccessTime,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = CircleClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.weather_widget_name,
+        subtitle = "Live City Forecast (2x2 & 4x2) • No Location Permission • °C/°F Toggle",
+        icon = Icons.Rounded.Cloud,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeatherAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.weather_pill_widget_name,
+        subtitle = "Stadium Pill (4x2) • Scalloped Sun Badge, Date, Temp & H/L Range",
+        icon = Icons.Rounded.WbSunny,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeatherPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.weather_tilted_pill_widget_name,
+        subtitle = "45° Tilted Pill (2x2) • Pixel-Style Weather Icon & Bold Temperature",
+        icon = Icons.Rounded.WbSunny,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeatherTiltedPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.weather_tilted_pill_reverse_widget_name,
+        subtitle = "45° Reverse-Tilted Pill (2x2) • Top-Left Icon & Bottom-Right Temperature",
+        icon = Icons.Rounded.WbSunny,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeatherTiltedPillReverseAppWidgetReceiver::class.java,
+    ),
+)
+
+private val SYSTEM_AND_MUSIC_GALLERY_WIDGETS = listOf(
+    WidgetGalleryEntry(
+        titleRes = R.string.music_widget_name,
+        subtitle = "Live Spotify / YouTube Music MediaSession + Album Art (4x2 & 2x2)",
+        icon = Icons.Rounded.MusicNote,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = MusicAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.music_pill_widget_name,
+        subtitle = "Compact 4x1 Stadium Bar • Full-Height Controls & Oversized Curvy Play Badge",
+        icon = Icons.Rounded.MusicNote,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = MusicPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.battery_widget_name,
+        subtitle = "Live Battery & Charging Gauge (2x1 Pill, 2x2 Cookie, 4x2 Dual Card) • Temp & Source",
+        icon = Icons.Rounded.BatteryChargingFull,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = BatteryAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.storage_ram_widget_name,
+        subtitle = "Internal Storage & RAM Gauge (2x2 Dual Pill & 4x2 Segmented Cards) • Live Refresh",
+        icon = Icons.Rounded.Memory,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = StorageRamAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.storage_pill_widget_name,
+        subtitle = "2x1 Rounded Storage Card • Icon & Flush-Right Capacity Pill",
+        icon = Icons.Rounded.Storage,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = StoragePillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.ram_pill_widget_name,
+        subtitle = "2x1 Rounded RAM Card • Flush-Left Usage Pill & Chip Icon",
+        icon = Icons.Rounded.Memory,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = RamPillAppWidgetReceiver::class.java,
+    ),
+)
+
+private val QUICK_TOGGLE_GALLERY_WIDGETS = listOf(
+    WidgetGalleryEntry(
+        titleRes = R.string.wifi_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Opens Wi-Fi Quick Settings Panel",
+        icon = Icons.Rounded.Wifi,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = WifiToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.WIFI,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.data_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Opens Mobile Data / Internet Settings",
+        icon = Icons.Rounded.SwapVert,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = DataToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.DATA,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.flashlight_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Toggles Camera Torch On/Off",
+        icon = Icons.Rounded.FlashlightOn,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = FlashlightToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.FLASHLIGHT,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.rotate_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Toggles Screen Auto-Rotation",
+        icon = Icons.Rounded.ScreenRotation,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = RotateToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.ROTATE,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.bluetooth_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Opens Bluetooth Settings & Pairing",
+        icon = Icons.Rounded.Bluetooth,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = BluetoothToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.BLUETOOTH,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.ringer_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Cycles Sound, Vibrate & Silent Modes",
+        icon = Icons.Rounded.NotificationsActive,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = RingerToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.RINGER,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.mute_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Switches Ringer to Silent / Mute Mode",
+        icon = Icons.Rounded.NotificationsOff,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = MuteToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.MUTE,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.vibrate_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Switches Ringer to Vibrate Mode",
+        icon = Icons.Rounded.Vibration,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = VibrateToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.VIBRATE,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.ring_toggle_widget_name,
+        subtitle = "1x1 Quick Button • Switches Ringer to Normal / Sound Mode",
+        icon = Icons.Rounded.NotificationsActive,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = RingToggleAppWidgetReceiver::class.java,
+        quickToggleType = QuickToggleType.RING,
+    ),
+)
+
+@Composable
+private fun WidgetGalleryCard(
+    entry: WidgetGalleryEntry,
+    selectedStyle: QuickButtonStyle? = null,
+    onToggleStyle: (() -> Unit)? = null,
+    onPinClick: () -> Unit,
+) {
+    val (containerColor, contentColor) = when (entry.colorRole) {
+        GalleryColorRole.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        GalleryColorRole.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        GalleryColorRole.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    }
+    WidgetGalleryCard(
+        title = stringResource(entry.titleRes),
+        subtitle = entry.subtitle,
+        icon = entry.icon,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        selectedStyle = selectedStyle,
+        onToggleStyle = onToggleStyle,
+        onPinClick = onPinClick,
+    )
 }
 
 @Composable
