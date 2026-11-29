@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Top-Left: 4-sided scalloped cookie with clock-hand cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M49.80,39.00 C49.80,42.09 52.10,47.25 49.17,50.17 C46.25,53.10 41.09,50.80 38.00,50.80 C34.91,50.80 29.75,53.10 26.83,50.17 C23.90,47.25 26.20,42.09 26.20,39.00 C26.20,35.91 23.90,30.75 26.83,27.83 C29.75,24.90 34.91,27.20 38.00,27.20 C41.09,27.20 46.25,24.90 49.17,27.83 C52.10,30.75 49.80,35.91 49.80,39.00 Z M38.00,31.20 C38.72,31.20 39.30,31.78 39.30,32.50 L39.30,38.28 L43.49,40.90 C44.10,41.28 44.28,42.08 43.90,42.69 C43.52,43.30 42.72,43.48 42.11,43.10 L37.31,40.10 C36.93,39.86 36.70,39.45 36.70,39.00 L36.70,32.50 C36.70,31.78 37.28,31.20 38.00,31.20 Z" />
+
+    <!-- Top-Right: Rounded widget card with bar cutouts -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M64,25 L76,25 A8,8 0 0 1 84,33 L84,45 A8,8 0 0 1 76,53 L64,53 A8,8 0 0 1 56,45 L56,33 A8,8 0 0 1 64,25 Z M63.5,33.5 A2,2 0 0 0 61.5,35.5 A2,2 0 0 0 63.5,37.5 L72.5,37.5 A2,2 0 0 0 74.5,35.5 A2,2 0 0 0 72.5,33.5 Z M63.5,41.0 A2,2 0 0 0 61.5,43.0 A2,2 0 0 0 63.5,45.0 L76.5,45.0 A2,2 0 0 0 78.5,43.0 A2,2 0 0 0 76.5,41.0 Z" />
+
+    <!-- Bottom-Left: Expressive pill with toggle knob cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M37,57 L41,57 A13,13 0 0 1 54,70 L54,70 A13,13 0 0 1 41,83 L37,83 A13,13 0 0 1 24,70 L24,70 A13,13 0 0 1 37,57 Z M41.5,63.0 A7,7 0 1 0 41.5,77.0 A7,7 0 1 0 41.5,63.0 Z" />
+
+    <!-- Bottom-Right: Circle with play glyph cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M71,57 A13,13 0 1 0 71,83 A13,13 0 1 0 71,57 Z M67.8,64.4 C67.8,63.6 68.7,63.1 69.4,63.5 L77.6,68.9 C78.3,69.4 78.3,70.6 77.6,71.1 L69.4,76.5 C68.7,76.9 67.8,76.4 67.8,75.6 Z" />
+
+</vector>
