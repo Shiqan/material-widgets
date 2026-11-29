@@ -1,6 +1,14 @@
 # Material You Widgets
 
+[![Min SDK](https://img.shields.io/badge/minSdk-26-3DDC84?logo=android&logoColor=white)](#prerequisites)
+[![Target SDK](https://img.shields.io/badge/targetSdk-36-3DDC84?logo=android&logoColor=white)](#prerequisites)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3%2B-7F52FF?logo=kotlin&logoColor=white)](#tech-stack--architecture)
+[![Jetpack Glance](https://img.shields.io/badge/Jetpack-Glance-4285F4?logo=jetpackcompose&logoColor=white)](#tech-stack--architecture)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A modern, native Android widget pack built with **Kotlin**, **Jetpack Compose**, and **Jetpack Glance (`glance-material3`)**. Inspired by Material 3 Expressive design principles, all widgets dynamically inherit the system wallpaper color scheme (Monet) on Android 12+ and automatically adapt to **Light** and **Dark** themes.
+
+[Features & Widgets](#features--widgets) · [Widget Gallery](#widget-gallery) · [Using the App](#using-the-app--permissions) · [Getting Started](#getting-started)
 
 ---
 
@@ -10,56 +18,86 @@ A modern, native Android widget pack built with **Kotlin**, **Jetpack Compose**,
   - Uses `GlanceTheme.colors` on Android 12+ (API 31+) to pull live system dynamic colors (`primaryContainer`, `secondaryContainer`, `tertiaryContainer`, `surfaceVariant`, etc.).
   - Provides a full Material 3 Light/Dark fallback palette (`ColorProviders`) for Android 8.0–11 (API 26–30).
   - Automatically responds to system light/dark mode toggles without manual reconfiguration.
-- **Scalloped Material You Clock Widget**
-  - Expressive scalloped / 4-sided cookie shape and pill layout variations.
+- **Clock & Calendar Widgets**
+  - Expressive scalloped / 4-sided cookie, circle, analog, and pill layout variations (`ClockAppWidget`, `AnalogClockAppWidget`, `CircleClockAppWidget`, `CalendarCardAppWidget`, `DatePillAppWidget`, `DateClockPillAppWidget`, `ClockBatteryPillAppWidget`, `VerticalClockPillAppWidget`).
   - Responsive sizing (`SizeMode.Exact`) from compact `2x1` pills to `2x2` scalloped cookies and `4x2` dual-pane date + time cards.
-  - Tap to launch the system Clock / Alarm app.
-- **Material You Weather Widget**
-  - Current temperature, condition icon, location, high/low range, and interactive refresh/condition cycling.
+  - Tap to launch the system Clock / Alarm or Calendar app.
+- **Material You Weather Widgets**
+  - Current temperature, condition icon, location, high/low range, and interactive refresh/condition cycling (`WeatherAppWidget`, `WeatherPillAppWidget`, `WeatherTiltedPillAppWidget`, `WeatherTiltedPillReverseAppWidget`).
   - Adapts across `2x2` (compact summary) and `4x2`+ (hourly / multi-metric pills for humidity, wind, UV, and forecast).
-- **Material You Music / Media Widget**
-  - Expressive album art header with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by Glance `ActionCallback` & `DataStore`.
+- **Material You Music / Media Widgets**
+  - Expressive album art header with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by `MediaSessionListenerService`, Glance `ActionCallback`, and `DataStore` (`MusicAppWidget`, `MusicPillAppWidget`).
+- **Battery & System Widgets**
+  - Live battery status, storage, and RAM usage cards and pills (`BatteryAppWidget`, `StorageRamAppWidget`, `StoragePillAppWidget`, `RamPillAppWidget`).
+- **Quick Buttons / Toggles**
+  - One-tap home screen controls for **Wi-Fi**, **Mobile Data**, **Flashlight**, **Auto-Rotate**, **Bluetooth**, and **Ringer Mode** (**Ring**, **Vibrate**, **Mute**) via `QuickToggleAppWidgets` and `QuickSettingsTrampolineActivity`.
 
 ---
 
 ## Widget Gallery
 
-All screenshots below are rendered in [`.github/screenshots/`](.github/screenshots) using the **Material You Light** color theme (Android 15's default blue/periwinkle and pastel pink dynamic palette: `#D9E2FF`, `#475D92`, `#FDD7FA`).
+All screenshots below are rendered in [`.github/screenshots/`](.github/screenshots) using Android 15's default **Material You** dynamic palette in both **Light** and **Dark** modes.
 
 > [!NOTE]
 > These colors are only from the emulator theme used to capture the gallery. On your device, every widget automatically inherits your own wallpaper's **Material You** color palette and adapts to **Light** and **Dark** mode (with a built-in Material 3 fallback on Android 8.0–11).
 
 ### Clock & Calendar
-| Clock | Analog Clock | Circle Clock | Date Card |
-| :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/clock.png" alt="Clock" width="150" /> | <img src=".github/screenshots/analog-clock.png" alt="Analog Clock" width="150" /> | <img src=".github/screenshots/circle-clock.png" alt="Circle Clock" width="150" /> | <img src=".github/screenshots/calendar-card.png" alt="Date Card" width="150" /> |
-
-| Clock & Battery Pill | Date Pill | Date & Clock Pill |
-| :---: | :---: | :---: |
-| <img src=".github/screenshots/clock-battery-pill.png" alt="Clock and Battery Pill" width="210" /> | <img src=".github/screenshots/date-pill.png" alt="Date Pill" width="180" /> | <img src=".github/screenshots/date-clock-pill.png" alt="Date and Clock Pill" width="280" /> |
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
+| **Clock** | <img src=".github/screenshots/clock.png" alt="Clock (Light)" width="150" /> | <img src=".github/screenshots/clock-dark.png" alt="Clock (Dark)" width="150" /> |
+| **Analog Clock** | <img src=".github/screenshots/analog-clock.png" alt="Analog Clock (Light)" width="150" /> | <img src=".github/screenshots/analog-clock-dark.png" alt="Analog Clock (Dark)" width="150" /> |
+| **Circle Clock** | <img src=".github/screenshots/circle-clock.png" alt="Circle Clock (Light)" width="150" /> | <img src=".github/screenshots/circle-clock-dark.png" alt="Circle Clock (Dark)" width="150" /> |
+| **Date Card** | <img src=".github/screenshots/calendar-card.png" alt="Date Card (Light)" width="150" /> | <img src=".github/screenshots/calendar-card-dark.png" alt="Date Card (Dark)" width="150" /> |
+| **Clock & Battery Pill** | <img src=".github/screenshots/clock-battery-pill.png" alt="Clock and Battery Pill (Light)" width="210" /> | <img src=".github/screenshots/clock-battery-pill-dark.png" alt="Clock and Battery Pill (Dark)" width="210" /> |
+| **Date Pill** | <img src=".github/screenshots/date-pill.png" alt="Date Pill (Light)" width="180" /> | <img src=".github/screenshots/date-pill-dark.png" alt="Date Pill (Dark)" width="180" /> |
+| **Date & Clock Pill** | <img src=".github/screenshots/date-clock-pill.png" alt="Date and Clock Pill (Light)" width="280" /> | <img src=".github/screenshots/date-clock-pill-dark.png" alt="Date and Clock Pill (Dark)" width="280" /> |
+| **Vertical Clock Pill** | <img src=".github/screenshots/vertical-clock-pill.png" alt="Vertical Clock Pill (Light)" width="150" /> | <img src=".github/screenshots/vertical-clock-pill-dark.png" alt="Vertical Clock Pill (Dark)" width="150" /> |
 
 ### Weather & Music
-| Weather | Tilted Weather Pill | Tilted Weather Pill (Reverse) | Weather Pill |
-| :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/weather.png" alt="Weather" width="150" /> | <img src=".github/screenshots/weather-tilted-pill.png" alt="Tilted Weather Pill" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-reverse.png" alt="Tilted Weather Pill (Reverse)" width="150" /> | <img src=".github/screenshots/weather-pill.png" alt="Weather Pill" width="240" /> |
-
-| Music | Music Pill |
-| :---: | :---: |
-| <img src=".github/screenshots/music.png" alt="Music" width="300" /> | <img src=".github/screenshots/music-pill.png" alt="Music Pill" width="300" /> |
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
+| **Weather** | <img src=".github/screenshots/weather.png" alt="Weather (Light)" width="150" /> | <img src=".github/screenshots/weather-dark.png" alt="Weather (Dark)" width="150" /> |
+| **Tilted Weather Pill** | <img src=".github/screenshots/weather-tilted-pill.png" alt="Tilted Weather Pill (Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-dark.png" alt="Tilted Weather Pill (Dark)" width="150" /> |
+| **Tilted Weather Pill (Reverse)** | <img src=".github/screenshots/weather-tilted-pill-reverse.png" alt="Tilted Weather Pill (Reverse, Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-reverse-dark.png" alt="Tilted Weather Pill (Reverse, Dark)" width="150" /> |
+| **Weather Pill** | <img src=".github/screenshots/weather-pill.png" alt="Weather Pill (Light)" width="240" /> | <img src=".github/screenshots/weather-pill-dark.png" alt="Weather Pill (Dark)" width="240" /> |
+| **Music** | <img src=".github/screenshots/music.png" alt="Music (Light)" width="300" /> | <img src=".github/screenshots/music-dark.png" alt="Music (Dark)" width="300" /> |
+| **Music Pill** | <img src=".github/screenshots/music-pill.png" alt="Music Pill (Light)" width="300" /> | <img src=".github/screenshots/music-pill-dark.png" alt="Music Pill (Dark)" width="300" /> |
 
 ### Battery & System
-| Battery & Power | Storage & RAM | Storage Pill | RAM Pill |
-| :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/battery.png" alt="Battery and Power" width="150" /> | <img src=".github/screenshots/storage-ram.png" alt="Storage and RAM" width="150" /> | <img src=".github/screenshots/storage-pill.png" alt="Storage Pill" width="175" /> | <img src=".github/screenshots/ram-pill.png" alt="RAM Pill" width="175" /> |
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
+| **Battery & Power** | <img src=".github/screenshots/battery.png" alt="Battery and Power (Light)" width="150" /> | <img src=".github/screenshots/battery-dark.png" alt="Battery and Power (Dark)" width="150" /> |
+| **Storage & RAM** | <img src=".github/screenshots/storage-ram.png" alt="Storage and RAM (Light)" width="150" /> | <img src=".github/screenshots/storage-ram-dark.png" alt="Storage and RAM (Dark)" width="150" /> |
+| **Storage Pill** | <img src=".github/screenshots/storage-pill.png" alt="Storage Pill (Light)" width="175" /> | <img src=".github/screenshots/storage-pill-dark.png" alt="Storage Pill (Dark)" width="175" /> |
+| **RAM Pill** | <img src=".github/screenshots/ram-pill.png" alt="RAM Pill (Light)" width="175" /> | <img src=".github/screenshots/ram-pill-dark.png" alt="RAM Pill (Dark)" width="175" /> |
 
 ### Quick Buttons
-| Wi-Fi | Mobile Data | Flashlight | Auto-Rotate | Bluetooth |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/wifi-toggle.png" alt="Quick Button: Wi-Fi" width="76" /> | <img src=".github/screenshots/data-toggle.png" alt="Quick Button: Mobile Data" width="76" /> | <img src=".github/screenshots/flashlight-toggle.png" alt="Quick Button: Flashlight" width="76" /> | <img src=".github/screenshots/rotate-toggle.png" alt="Quick Button: Auto-Rotate" width="76" /> | <img src=".github/screenshots/bluetooth-toggle.png" alt="Quick Button: Bluetooth" width="76" /> |
 
-| Ringer Mode | Mute | Vibrate | Ring |
-| :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/ringer-toggle.png" alt="Quick Button: Ringer Mode" width="76" /> | <img src=".github/screenshots/mute-toggle.png" alt="Quick Button: Mute" width="76" /> | <img src=".github/screenshots/vibrate-toggle.png" alt="Quick Button: Vibrate" width="76" /> | <img src=".github/screenshots/ring-toggle.png" alt="Quick Button: Ring" width="76" /> |
+**Connectivity & Hardware**
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
+| **Wi-Fi** | <img src=".github/screenshots/wifi-toggle.png" alt="Quick Button: Wi-Fi (Light)" width="76" /> | <img src=".github/screenshots/wifi-toggle-dark.png" alt="Quick Button: Wi-Fi (Dark)" width="76" /> |
+| **Mobile Data** | <img src=".github/screenshots/data-toggle.png" alt="Quick Button: Mobile Data (Light)" width="76" /> | <img src=".github/screenshots/data-toggle-dark.png" alt="Quick Button: Mobile Data (Dark)" width="76" /> |
+| **Flashlight** | <img src=".github/screenshots/flashlight-toggle.png" alt="Quick Button: Flashlight (Light)" width="76" /> | <img src=".github/screenshots/flashlight-toggle-dark.png" alt="Quick Button: Flashlight (Dark)" width="76" /> |
+| **Auto-Rotate** | <img src=".github/screenshots/rotate-toggle.png" alt="Quick Button: Auto-Rotate (Light)" width="76" /> | <img src=".github/screenshots/rotate-toggle-dark.png" alt="Quick Button: Auto-Rotate (Dark)" width="76" /> |
+| **Bluetooth** | <img src=".github/screenshots/bluetooth-toggle.png" alt="Quick Button: Bluetooth (Light)" width="76" /> | <img src=".github/screenshots/bluetooth-toggle-dark.png" alt="Quick Button: Bluetooth (Dark)" width="76" /> |
+
+**Sound & Ringer**
+| Widget | Light | Dark |
+| :--- | :---: | :---: |
+| **Ringer Mode** | <img src=".github/screenshots/ringer-toggle.png" alt="Quick Button: Ringer Mode (Light)" width="76" /> | <img src=".github/screenshots/ringer-toggle-dark.png" alt="Quick Button: Ringer Mode (Dark)" width="76" /> |
+| **Mute** | <img src=".github/screenshots/mute-toggle.png" alt="Quick Button: Mute (Light)" width="76" /> | <img src=".github/screenshots/mute-toggle-dark.png" alt="Quick Button: Mute (Dark)" width="76" /> |
+| **Vibrate** | <img src=".github/screenshots/vibrate-toggle.png" alt="Quick Button: Vibrate (Light)" width="76" /> | <img src=".github/screenshots/vibrate-toggle-dark.png" alt="Quick Button: Vibrate (Dark)" width="76" /> |
+| **Ring** | <img src=".github/screenshots/ring-toggle.png" alt="Quick Button: Ring (Light)" width="76" /> | <img src=".github/screenshots/ring-toggle-dark.png" alt="Quick Button: Ring (Dark)" width="76" /> |
+
+---
+
+## Using the App & Permissions
+
+1. **Add widgets to your home screen**: Open the **Material You Widgets** companion app (`MainActivity`) to browse previews and pin widgets directly, or add them from your launcher's widget picker.
+2. **Music / Media controls**: Grant **Notification Access** when prompted so `MediaSessionListenerService` can read active media metadata, album art, and playback state.
+3. **Ringer & DND toggles**: Grant **Do Not Disturb Access** (`ACCESS_NOTIFICATION_POLICY`) if prompted when switching between Ring, Vibrate, and Mute modes.
+4. **Weather updates**: Requires network access (`INTERNET` / `ACCESS_NETWORK_STATE`) to fetch live forecasts for your configured city.
 
 ---
 
@@ -103,7 +141,7 @@ android emulator stop medium_phone
 Clone the repository and build the debug APK using the Gradle wrapper:
 
 ```bash
-git clone https://github.com/your-username/material-widgets.git
+git clone https://github.com/Shiqan/material-widgets.git
 cd material-widgets
 
 # Assemble Debug APK
@@ -120,26 +158,10 @@ On Windows PowerShell:
 
 ---
 
-## Project Structure
+## Contributing & Screenshots
 
-```text
-app/src/main/
-├── kotlin/dev/shiqan/materialwidgets/
-│   ├── MainActivity.kt                  # Companion showcase & widget pin app
-│   ├── ui/
-│   │   ├── main/                        # In-app widget gallery & preview cards
-│   │   └── theme/                       # Material 3 Dynamic + Light/Dark Compose theme
-│   └── widget/
-│       ├── theme/WidgetTheme.kt         # MaterialYouGlanceTheme & ColorProviders
-│       ├── util/WidgetBitmapUtils.kt    # Safe RemoteViews bitmap downsampling & fallback
-│       ├── clock/                       # Material You Clock GlanceAppWidget & Receiver
-│       ├── weather/                     # Material You Weather GlanceAppWidget & Actions
-│       └── music/                       # Material You Music GlanceAppWidget & Actions
-└── res/
-    ├── drawable/                        # Expressive Material vector shapes & icons
-    ├── values/                          # Dimensions, strings, and themes
-    └── xml/                             # AppWidgetProvider info XMLs & FileProvider paths
-```
+- When adding a new widget, register its receiver and preview size in [`WidgetPreviewRegistry.kt`](app/src/main/kotlin/dev/shiqan/materialwidgets/widget/util/WidgetPreviewRegistry.kt) so it appears in the companion app and gallery tooling.
+- Gallery screenshots in [`.github/screenshots/`](.github/screenshots) are rendered transparently against the Material You Light and Dark palettes; keep them in sync when updating widget visuals.
 
 ---
 

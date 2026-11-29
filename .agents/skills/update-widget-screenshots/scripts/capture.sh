@@ -36,19 +36,38 @@ cp "$TEST_SOURCE" "$TEMP_TEST_TARGET"
 cd "$REPO_ROOT"
 ./gradlew installDebug installDebugAndroidTest
 
-INSTRUMENT_OUTPUT="$(adb "${ADB_ARGS[@]}" shell am instrument -w -e class dev.shiqan.materialwidgets.WidgetScreenshotCaptureTest dev.shiqan.materialwidgets.test/androidx.test.runner.AndroidJUnitRunner)"
-echo "$INSTRUMENT_OUTPUT"
-if ! echo "$INSTRUMENT_OUTPUT" | grep -Eq 'OK \([0-9]+ tests?\)'; then
-  echo "Instrumentation capture failed." >&2
-  exit 1
-fi
-
 mkdir -p "$OUTPUT_DIR"
 rm -f "$OUTPUT_DIR"/*.png
 
-TMP_PULL="$(mktemp -d)"
-trap 'rm -rf "$TMP_PULL"; cleanup' EXIT
-adb "${ADB_ARGS[@]}" pull "$REMOTE_DIR/." "$TMP_PULL"
-cp "$TMP_PULL"/*.png "$OUTPUT_DIR/"
+capture_mode() {
+  local mode="$1"
+  local night_arg="$2"
+  local suffix="$3"
+
+  echo "Capturing $mode mode widget screenshots..."
+  adb "${ADB_ARGS[@]}" shell cmd uimode night "$night_arg" >/dev/null
+  sleep 2
+
+  INSTRUMENT_OUTPUT="$(adb "${ADB_ARGS[@]}" shell am instrument -w -e class dev.shiqan.materialwidgets.WidgetScreenshotCaptureTest dev.shiqan.materialwidgets.test/androidx.test.runner.AndroidJUnitRunner)"
+  echo "$INSTRUMENT_OUTPUT"
+  if ! echo "$INSTRUMENT_OUTPUT" | grep -Eq 'OK \([0-9]+ tests?\)'; then
+    echo "Instrumentation capture failed in $mode mode." >&2
+    exit 1
+  fi
+
+  local tmp_pull
+  tmp_pull="$(mktemp -d)"
+  adb "${ADB_ARGS[@]}" pull "$REMOTE_DIR/." "$tmp_pull"
+  for img in "$tmp_pull"/*.png; do
+    local base
+    base="$(basename "$img" .png)"
+    cp "$img" "$OUTPUT_DIR/${base}${suffix}.png"
+  done
+  rm -rf "$tmp_pull"
+}
+
+capture_mode "light" "no" ""
+capture_mode "dark" "yes" "-dark"
+adb "${ADB_ARGS[@]}" shell cmd uimode night no >/dev/null
 
 echo "Captured $(ls -1 "$OUTPUT_DIR"/*.png | wc -l | tr -d ' ') widget screenshots into .github/screenshots/."

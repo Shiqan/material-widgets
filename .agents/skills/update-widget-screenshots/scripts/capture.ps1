@@ -34,26 +34,42 @@ try {
             throw "Gradle installDebug installDebugAndroidTest failed with exit code $LASTEXITCODE"
         }
 
-        $instrumentOutput = & adb @adbArgs shell am instrument -w -e class dev.shiqan.materialwidgets.WidgetScreenshotCaptureTest dev.shiqan.materialwidgets.test/androidx.test.runner.AndroidJUnitRunner
-        $instrumentOutput | ForEach-Object { Write-Output $_ }
-        if ($LASTEXITCODE -ne 0 -or -not ($instrumentOutput -match "OK \(\d+ tests?\)")) {
-            throw "Instrumentation capture failed."
-        }
-
         New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
         Get-ChildItem -Path $OutputDir -Filter *.png -ErrorAction SilentlyContinue | Remove-Item -Force
 
-        $tempPull = Join-Path $env:TEMP ("mw_screenshots_" + [guid]::NewGuid().ToString("N"))
-        New-Item -ItemType Directory -Force -Path $tempPull | Out-Null
-        try {
-            & adb @adbArgs pull "$RemoteDir/." $tempPull
-            if ($LASTEXITCODE -ne 0) {
-                throw "Failed to pull screenshots from $RemoteDir"
+        $modes = @(
+            @{ Name = "light"; NightArg = "no"; Suffix = "" },
+            @{ Name = "dark"; NightArg = "yes"; Suffix = "-dark" }
+        )
+
+        foreach ($mode in $modes) {
+            Write-Output "Capturing $($mode.Name) mode widget screenshots..."
+            & adb @adbArgs shell cmd uimode night $mode.NightArg | Out-Null
+            Start-Sleep -Seconds 2
+
+            $instrumentOutput = & adb @adbArgs shell am instrument -w -e class dev.shiqan.materialwidgets.WidgetScreenshotCaptureTest dev.shiqan.materialwidgets.test/androidx.test.runner.AndroidJUnitRunner
+            $instrumentOutput | ForEach-Object { Write-Output $_ }
+            if ($LASTEXITCODE -ne 0 -or -not ($instrumentOutput -match "OK \(\d+ tests?\)")) {
+                throw "Instrumentation capture failed in $($mode.Name) mode."
             }
-            Copy-Item -Path (Join-Path $tempPull "*.png") -Destination $OutputDir -Force
-        } finally {
-            Remove-Item -Path $tempPull -Recurse -Force -ErrorAction SilentlyContinue
+
+            $tempPull = Join-Path $env:TEMP ("mw_screenshots_" + $mode.Name + "_" + [guid]::NewGuid().ToString("N"))
+            New-Item -ItemType Directory -Force -Path $tempPull | Out-Null
+            try {
+                & adb @adbArgs pull "$RemoteDir/." $tempPull
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Failed to pull $($mode.Name) screenshots from $RemoteDir"
+                }
+                Get-ChildItem -Path $tempPull -Filter *.png | ForEach-Object {
+                    $destName = "$($_.BaseName)$($mode.Suffix)$($_.Extension)"
+                    Copy-Item -Path $_.FullName -Destination (Join-Path $OutputDir $destName) -Force
+                }
+            } finally {
+                Remove-Item -Path $tempPull -Recurse -Force -ErrorAction SilentlyContinue
+            }
         }
+
+        & adb @adbArgs shell cmd uimode night no | Out-Null
 
         $captured = Get-ChildItem -Path $OutputDir -Filter *.png | Sort-Object Name
         Write-Output "Captured $($captured.Count) widget screenshots into .github/screenshots/:"
