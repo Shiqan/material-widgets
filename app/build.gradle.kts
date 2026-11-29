@@ -6,7 +6,11 @@ plugins {
 
 android {
   namespace = "dev.shiqan.materialwidgets"
-  compileSdk = 36
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 2
+    }
+  }
   defaultConfig {
     applicationId = "dev.shiqan.materialwidgets"
     minSdk = 26
