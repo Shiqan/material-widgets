@@ -11,11 +11,13 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -35,6 +37,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 
 class MusicMinimalPillAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MusicMinimalPillAppWidget()
@@ -58,14 +61,23 @@ abstract class BaseMusicMinimalPillAppWidget(
     errorMessage = "Minimal music pill widget error",
 ) {
     @Composable
-    override fun MusicContent(prefs: Preferences, albumArtBitmap: Bitmap?) {
-        val isPlaying = prefs[MusicAppWidget.KEY_IS_PLAYING] ?: false
-        val title = MusicMinimalPillAppWidget.resolveTitleFromPrefs(prefs)
+    override fun MusicContent(
+        prefs: Preferences,
+        albumArtBitmap: Bitmap?,
+        hasNotificationAccess: Boolean,
+    ) {
+        val isPlaying = if (hasNotificationAccess) prefs[MusicAppWidget.KEY_IS_PLAYING] ?: false else false
+        val title = MusicMinimalPillAppWidget.resolveTitleFromPrefs(
+            prefs = prefs,
+            hasNotificationAccess = hasNotificationAccess,
+        )
 
         MusicMinimalPillWidgetContent(
             title = title,
             isPlaying = isPlaying,
             pillOnLeft = pillOnLeft,
+            hasNotificationAccess = hasNotificationAccess,
+            livePackageName = prefs[MusicAppWidget.KEY_LIVE_PACKAGE],
         )
     }
 
@@ -84,14 +96,16 @@ abstract class BaseMusicMinimalPillAppWidget(
 
 class MusicMinimalPillAppWidget : BaseMusicMinimalPillAppWidget(pillOnLeft = false) {
     internal companion object {
-        fun resolveTitleFromPrefs(prefs: Preferences): String {
+        fun resolveTitleFromPrefs(
+            prefs: Preferences,
+            hasNotificationAccess: Boolean = true,
+        ): String {
+            if (!hasNotificationAccess) return "No permission"
             val hasLive = prefs[MusicAppWidget.KEY_HAS_LIVE_SESSION] ?: false
             val liveTitle = prefs[MusicAppWidget.KEY_LIVE_TITLE]
-            val trackIndex = prefs[MusicAppWidget.KEY_TRACK_INDEX]
 
             return when {
                 hasLive && !liveTitle.isNullOrBlank() -> liveTitle
-                trackIndex != null -> SAMPLE_MUSIC_QUEUE[trackIndex.mod(SAMPLE_MUSIC_QUEUE.size)].title
                 else -> "No Music"
             }
         }
@@ -105,12 +119,51 @@ fun MusicMinimalPillWidgetContent(
     title: String,
     isPlaying: Boolean = false,
     pillOnLeft: Boolean = false,
+    hasNotificationAccess: Boolean = true,
+    livePackageName: String? = null,
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openAppAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = if (hasNotificationAccess) {
+                WidgetLaunchTrampolineActivity.TARGET_MUSIC
+            } else {
+                WidgetLaunchTrampolineActivity.TARGET_NOTIFICATION_ACCESS
+            },
+            packageName = if (hasNotificationAccess) livePackageName else null,
+        ),
+    )
     val pillHeight = (size.height * 0.56f).coerceIn(34.dp, 54.dp)
     val iconSlotWidth = (size.width * 0.30f).coerceIn(48.dp, 64.dp)
     val playPauseIcon = if (isPlaying) R.drawable.ic_music_pause else R.drawable.ic_music_play
     val pillDrawableRes = if (pillOnLeft) R.drawable.bg_pill_flush_left else R.drawable.bg_pill_flush_right
+
+    if (!hasNotificationAccess) {
+        Row(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .appWidgetBackground()
+                .background(GlanceTheme.colors.errorContainer)
+                .cornerRadius(24.dp)
+                .clickable(openAppAction)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = title,
+                style = TextStyle(
+                    color = GlanceTheme.colors.onErrorContainer,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                maxLines = 1,
+            )
+        }
+        return
+    }
 
     val iconSlot: @Composable () -> Unit = {
         Box(
@@ -139,7 +192,7 @@ fun MusicMinimalPillWidgetContent(
                     colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
                 )
                 .padding(horizontal = 14.dp)
-                .clickable(actionRunCallback<NextTrackMusicAction>()),
+                .clickable(openAppAction),
         ) {
             Text(
                 text = title,

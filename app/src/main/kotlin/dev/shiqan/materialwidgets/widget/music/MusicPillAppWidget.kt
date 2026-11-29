@@ -11,11 +11,13 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -39,6 +41,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 
 class MusicPillAppWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -59,32 +62,39 @@ class MusicPillAppWidget : BaseMusicAppWidget(
     errorMessage = "Music pill widget error",
 ) {
     @Composable
-    override fun MusicContent(prefs: Preferences, albumArtBitmap: Bitmap?) {
-        val isPlaying = prefs[MusicAppWidget.KEY_IS_PLAYING] ?: false
-        val (title, subtitle) = resolveTitleAndSubtitleFromPrefs(prefs)
+    override fun MusicContent(
+        prefs: Preferences,
+        albumArtBitmap: Bitmap?,
+        hasNotificationAccess: Boolean,
+    ) {
+        val isPlaying = if (hasNotificationAccess) prefs[MusicAppWidget.KEY_IS_PLAYING] ?: false else false
+        val (title, subtitle) = resolveTitleAndSubtitleFromPrefs(prefs, hasNotificationAccess = hasNotificationAccess)
 
         MusicPillWidgetContent(
             title = title,
             subtitle = subtitle,
             albumArtBitmap = albumArtBitmap,
             isPlaying = isPlaying,
+            hasNotificationAccess = hasNotificationAccess,
+            livePackageName = prefs[MusicAppWidget.KEY_LIVE_PACKAGE],
         )
     }
 
     internal companion object {
-        fun resolveTitleAndSubtitleFromPrefs(prefs: Preferences): Pair<String, String> {
+        fun resolveTitleAndSubtitleFromPrefs(
+            prefs: Preferences,
+            hasNotificationAccess: Boolean = true,
+        ): Pair<String, String> {
+            if (!hasNotificationAccess) {
+                return "Missing permission" to "Tap to enable notifications"
+            }
             val hasLive = prefs[MusicAppWidget.KEY_HAS_LIVE_SESSION] ?: false
             val liveTitle = prefs[MusicAppWidget.KEY_LIVE_TITLE]
             val liveArtist = prefs[MusicAppWidget.KEY_LIVE_ARTIST]
-            val trackIndex = prefs[MusicAppWidget.KEY_TRACK_INDEX]
 
             return when {
-                hasLive && !liveTitle.isNullOrBlank() -> liveTitle to (liveArtist ?: "Tap to Play")
-                trackIndex != null -> {
-                    val sample = SAMPLE_MUSIC_QUEUE[trackIndex.mod(SAMPLE_MUSIC_QUEUE.size)]
-                    sample.title to sample.artist
-                }
-                else -> "No Music Playing" to "Tap to Play"
+                hasLive && !liveTitle.isNullOrBlank() -> liveTitle to (liveArtist ?: "Tap to open")
+                else -> "No Music Playing" to "Tap to open Spotify"
             }
         }
     }
@@ -109,8 +119,22 @@ fun MusicPillWidgetContent(
     subtitle: String,
     albumArtBitmap: Bitmap? = null,
     isPlaying: Boolean = false,
+    hasNotificationAccess: Boolean = true,
+    livePackageName: String? = null,
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openAppAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = if (hasNotificationAccess) {
+                WidgetLaunchTrampolineActivity.TARGET_MUSIC
+            } else {
+                WidgetLaunchTrampolineActivity.TARGET_NOTIFICATION_ACCESS
+            },
+            packageName = if (hasNotificationAccess) livePackageName else null,
+        ),
+    )
     val playBadgeSize = size.height.coerceIn(52.dp, 88.dp)
     val pillHeight = (playBadgeSize - 12.dp).coerceIn(40.dp, 74.dp)
     val pillRadius = pillHeight / 2
@@ -119,6 +143,61 @@ fun MusicPillWidgetContent(
     val centerGapWidth = (playBadgeSize - 14.dp).coerceAtLeast(36.dp)
     val playBadgeEndOffset = (transportWidth - playBadgeSize) / 2
     val playPauseIcon = if (isPlaying) R.drawable.ic_music_pause else R.drawable.ic_music_play
+
+    if (!hasNotificationAccess) {
+        Row(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .appWidgetBackground()
+                .background(GlanceTheme.colors.errorContainer)
+                .cornerRadius(pillRadius)
+                .clickable(openAppAction)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = GlanceModifier
+                    .size(avatarSize)
+                    .background(GlanceTheme.colors.error)
+                    .cornerRadius(avatarSize / 2),
+            ) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_music_note),
+                    contentDescription = title,
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onError),
+                    modifier = GlanceModifier.size(20.dp),
+                )
+            }
+
+            Spacer(modifier = GlanceModifier.width(10.dp))
+
+            Column(
+                modifier = GlanceModifier.defaultWeight(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onErrorContainer,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    maxLines = 1,
+                )
+                Text(
+                    text = subtitle,
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onErrorContainer,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal,
+                    ),
+                    maxLines = 1,
+                )
+            }
+        }
+        return
+    }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -143,7 +222,7 @@ fun MusicPillWidgetContent(
                     modifier = GlanceModifier
                         .size(avatarSize)
                         .cornerRadius(avatarSize / 2)
-                        .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                        .clickable(openAppAction),
                 ) {
                     Image(
                         provider = ImageProvider(albumArtBitmap),
@@ -161,7 +240,7 @@ fun MusicPillWidgetContent(
                         .size(avatarSize)
                         .background(GlanceTheme.colors.primaryContainer)
                         .cornerRadius(avatarSize / 2)
-                        .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                        .clickable(openAppAction),
                 ) {
                     Image(
                         provider = ImageProvider(R.drawable.ic_music_note),
@@ -174,11 +253,11 @@ fun MusicPillWidgetContent(
 
             Spacer(modifier = GlanceModifier.width(10.dp))
 
-            // Middle Track Title + Subtitle ("No Music Playing" / "Tap to Play")
+            // Middle Track Title + Subtitle
             Column(
                 modifier = GlanceModifier
                     .defaultWeight()
-                    .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                    .clickable(openAppAction),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

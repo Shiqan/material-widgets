@@ -35,19 +35,32 @@ class MusicWidgetStateTest {
     }
 
     @Test
-    fun musicAppWidgetResolveTrackFromPrefsHandlesSampleAndNegativeWrap() {
-        assertEquals(
-            SAMPLE_MUSIC_QUEUE[0],
-            MusicAppWidget.resolveTrackFromPrefs(emptyPreferences()),
+    fun musicAppWidgetResolveTrackFromPrefsShowsMissingPermissionWhenAccessDisabled() {
+        val prefsWithSampleAndLive = preferencesOf(
+            MusicAppWidget.KEY_TRACK_INDEX to 1,
+            MusicAppWidget.KEY_HAS_LIVE_SESSION to true,
+            MusicAppWidget.KEY_LIVE_TITLE to "Starboy",
+            MusicAppWidget.KEY_LIVE_ARTIST to "The Weeknd",
         )
-        assertEquals(
-            SAMPLE_MUSIC_QUEUE[1],
-            MusicAppWidget.resolveTrackFromPrefs(preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to 1)),
+        val resolved = MusicAppWidget.resolveTrackFromPrefs(
+            prefs = prefsWithSampleAndLive,
+            hasNotificationAccess = false,
         )
-        assertEquals(
-            SAMPLE_MUSIC_QUEUE.last(),
-            MusicAppWidget.resolveTrackFromPrefs(preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to -1)),
+        assertEquals("Missing permission", resolved.title)
+        assertEquals("Enable Notification Access", resolved.artist)
+        assertEquals(0f, resolved.progress, 0.001f)
+        assertFalse(resolved.isLiveSession)
+    }
+
+    @Test
+    fun musicAppWidgetResolveTrackFromPrefsShowsIdleStateWhenNoLiveSession() {
+        val resolved = MusicAppWidget.resolveTrackFromPrefs(
+            prefs = preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to 1),
+            hasNotificationAccess = true,
         )
+        assertEquals("No Music Playing", resolved.title)
+        assertEquals("Tap to open Spotify", resolved.artist)
+        assertFalse(resolved.isLiveSession)
     }
 
     @Test
@@ -73,25 +86,35 @@ class MusicWidgetStateTest {
     }
 
     @Test
-    fun musicAppWidgetResolveTrackFromPrefsFallsBackToSampleWhenLiveTitleBlank() {
+    fun musicAppWidgetResolveTrackFromPrefsShowsIdleWhenLiveTitleBlank() {
         val prefs = preferencesOf(
             MusicAppWidget.KEY_HAS_LIVE_SESSION to true,
             MusicAppWidget.KEY_LIVE_TITLE to "   ",
             MusicAppWidget.KEY_TRACK_INDEX to 2,
         )
-        assertEquals(SAMPLE_MUSIC_QUEUE[2], MusicAppWidget.resolveTrackFromPrefs(prefs))
+        val resolved = MusicAppWidget.resolveTrackFromPrefs(prefs)
+        assertEquals("No Music Playing", resolved.title)
+        assertFalse(resolved.isLiveSession)
     }
 
     @Test
-    fun musicPillResolveTitleAndSubtitleHandlesIdleSampleAndLiveStates() {
+    fun musicPillResolveTitleAndSubtitleHandlesPermissionIdleAndLiveStates() {
         assertEquals(
-            "No Music Playing" to "Tap to Play",
+            "Missing permission" to "Tap to enable notifications",
+            MusicPillAppWidget.resolveTitleAndSubtitleFromPrefs(
+                prefs = emptyPreferences(),
+                hasNotificationAccess = false,
+            ),
+        )
+
+        assertEquals(
+            "No Music Playing" to "Tap to open Spotify",
             MusicPillAppWidget.resolveTitleAndSubtitleFromPrefs(emptyPreferences()),
         )
 
         val samplePrefs = preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to 1)
         assertEquals(
-            SAMPLE_MUSIC_QUEUE[1].title to SAMPLE_MUSIC_QUEUE[1].artist,
+            "No Music Playing" to "Tap to open Spotify",
             MusicPillAppWidget.resolveTitleAndSubtitleFromPrefs(samplePrefs),
         )
 
@@ -107,7 +130,15 @@ class MusicWidgetStateTest {
     }
 
     @Test
-    fun musicMinimalPillResolveTitleHandlesIdleSampleAndLiveStates() {
+    fun musicMinimalPillResolveTitleHandlesPermissionIdleAndLiveStates() {
+        assertEquals(
+            "No permission",
+            MusicMinimalPillAppWidget.resolveTitleFromPrefs(
+                prefs = emptyPreferences(),
+                hasNotificationAccess = false,
+            ),
+        )
+
         assertEquals(
             "No Music",
             MusicMinimalPillAppWidget.resolveTitleFromPrefs(emptyPreferences()),
@@ -115,7 +146,7 @@ class MusicWidgetStateTest {
 
         val samplePrefs = preferencesOf(MusicAppWidget.KEY_TRACK_INDEX to 1)
         assertEquals(
-            SAMPLE_MUSIC_QUEUE[1].title,
+            "No Music",
             MusicMinimalPillAppWidget.resolveTitleFromPrefs(samplePrefs),
         )
 

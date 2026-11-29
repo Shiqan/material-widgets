@@ -74,6 +74,10 @@ class MediaSessionListenerService : NotificationListenerService() {
         }
         trackedController?.unregisterCallback(controllerCallback)
         trackedController = null
+        val context = applicationContext
+        serviceScope.launch(Dispatchers.IO) {
+            MediaSessionControllerHelper.refreshAllMusicWidgets(context)
+        }
         super.onListenerDisconnected()
     }
 
@@ -106,7 +110,9 @@ class MediaSessionListenerService : NotificationListenerService() {
     private fun syncCurrentControllerToWidgets() {
         val context = applicationContext
         serviceScope.launch(Dispatchers.IO) {
-            MediaSessionControllerHelper.syncFromActiveSession(context)
+            if (!MediaSessionControllerHelper.syncFromActiveSession(context)) {
+                MediaSessionControllerHelper.refreshAllMusicWidgets(context)
+            }
         }
     }
 }
@@ -245,6 +251,25 @@ object MediaSessionControllerHelper {
             }
         }
         return true
+    }
+
+    /**
+     * Triggers an immediate re-render of all pinned music widgets (e.g. when notification
+     * listener permission changes or no active session is present).
+     */
+    suspend fun refreshAllMusicWidgets(context: Context) {
+        val manager = GlanceAppWidgetManager(context)
+        val musicWidgets = listOf(
+            MusicAppWidget() to manager.getGlanceIds(MusicAppWidget::class.java),
+            MusicPillAppWidget() to manager.getGlanceIds(MusicPillAppWidget::class.java),
+            MusicMinimalPillAppWidget() to manager.getGlanceIds(MusicMinimalPillAppWidget::class.java),
+            MusicMinimalPillReverseAppWidget() to manager.getGlanceIds(MusicMinimalPillReverseAppWidget::class.java),
+        )
+        for ((widget, glanceIds) in musicWidgets) {
+            for (glanceId in glanceIds) {
+                widget.update(context, glanceId)
+            }
+        }
     }
 
     /**

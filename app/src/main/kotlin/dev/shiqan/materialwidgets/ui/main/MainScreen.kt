@@ -185,6 +185,11 @@ internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
             if (event == Lifecycle.Event.ON_RESUME) {
                 isMediaAccessEnabled = MediaSessionControllerHelper.isNotificationListenerEnabled(context)
                 quickToggleStyles = QuickToggleStyleRepository.getAllStyles(context)
+                scope.launch {
+                    if (!MediaSessionControllerHelper.syncFromActiveSession(context)) {
+                        MediaSessionControllerHelper.refreshAllMusicWidgets(context)
+                    }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

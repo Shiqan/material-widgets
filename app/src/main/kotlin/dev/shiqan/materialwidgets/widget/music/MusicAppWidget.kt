@@ -20,6 +20,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
@@ -31,6 +32,7 @@ import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -60,6 +62,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.decodeDownsampledWidgetBitmap
 import dev.shiqan.materialwidgets.widget.util.downsampleBitmapForWidget
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
@@ -122,6 +125,7 @@ abstract class BaseMusicAppWidget(
     protected abstract fun MusicContent(
         prefs: Preferences,
         albumArtBitmap: Bitmap?,
+        hasNotificationAccess: Boolean,
     )
 
     @Composable
@@ -136,12 +140,15 @@ abstract class BaseMusicAppWidget(
             return
         }
 
-        // Attempt an initial sync from any active system MediaSession (e.g. Spotify, YouTube Music)
-        MediaSessionControllerHelper.syncFromActiveSession(context)
+        val hasNotificationAccess = MediaSessionControllerHelper.isNotificationListenerEnabled(context)
+        if (hasNotificationAccess) {
+            // Attempt an initial sync from any active system MediaSession (e.g. Spotify, YouTube Music)
+            MediaSessionControllerHelper.syncFromActiveSession(context)
+        }
 
         val artFile = File(context.filesDir, MediaSessionControllerHelper.ALBUM_ART_FILENAME)
         var cachedRevision = -1
-        var cachedAlbumArt: Bitmap? = decodeArt(context, artFile)
+        var cachedAlbumArt: Bitmap? = if (hasNotificationAccess) decodeArt(context, artFile) else null
 
         provideContent {
             val prefs = currentState<Preferences>()
@@ -150,11 +157,15 @@ abstract class BaseMusicAppWidget(
 
             if (revision != cachedRevision) {
                 cachedRevision = revision
-                cachedAlbumArt = if (hasArt) decodeArt(context, artFile) else null
+                cachedAlbumArt = if (hasNotificationAccess && hasArt) decodeArt(context, artFile) else null
             }
 
             MaterialYouGlanceTheme {
-                MusicContent(prefs = prefs, albumArtBitmap = cachedAlbumArt)
+                MusicContent(
+                    prefs = prefs,
+                    albumArtBitmap = cachedAlbumArt,
+                    hasNotificationAccess = hasNotificationAccess,
+                )
             }
         }
     }
@@ -204,14 +215,20 @@ class MusicAppWidget : BaseMusicAppWidget(
     errorMessage = "Music widget error",
 ) {
     @Composable
-    override fun MusicContent(prefs: Preferences, albumArtBitmap: Bitmap?) {
-        val track = resolveTrackFromPrefs(prefs)
+    override fun MusicContent(
+        prefs: Preferences,
+        albumArtBitmap: Bitmap?,
+        hasNotificationAccess: Boolean,
+    ) {
+        val track = resolveTrackFromPrefs(prefs, hasNotificationAccess = hasNotificationAccess)
 
         MusicWidgetContent(
             track = track,
             albumArtBitmap = albumArtBitmap,
-            isPlaying = prefs[KEY_IS_PLAYING] ?: true,
+            isPlaying = if (hasNotificationAccess) prefs[KEY_IS_PLAYING] ?: false else false,
             isFavorite = prefs[KEY_IS_FAVORITE] ?: false,
+            hasNotificationAccess = hasNotificationAccess,
+            livePackageName = prefs[KEY_LIVE_PACKAGE],
         )
     }
 
@@ -257,7 +274,21 @@ class MusicAppWidget : BaseMusicAppWidget(
         val KEY_HAS_ALBUM_ART = booleanPreferencesKey("music_has_album_art")
         val KEY_ART_REVISION = intPreferencesKey("music_art_revision")
 
-        internal fun resolveTrackFromPrefs(prefs: Preferences): MusicTrack {
+        internal fun resolveTrackFromPrefs(
+            prefs: Preferences,
+            hasNotificationAccess: Boolean = true,
+        ): MusicTrack {
+            if (!hasNotificationAccess) {
+                return MusicTrack(
+                    title = "Missing permission",
+                    artist = "Enable Notification Access",
+                    album = "",
+                    elapsedLabel = "--:--",
+                    durationLabel = "--:--",
+                    progress = 0f,
+                    isLiveSession = false,
+                )
+            }
             val hasLive = prefs[KEY_HAS_LIVE_SESSION] ?: false
             return if (hasLive && !prefs[KEY_LIVE_TITLE].isNullOrBlank()) {
                 MusicTrack(
@@ -270,8 +301,15 @@ class MusicAppWidget : BaseMusicAppWidget(
                     isLiveSession = true,
                 )
             } else {
-                val trackIndex = (prefs[KEY_TRACK_INDEX] ?: 0).mod(SAMPLE_MUSIC_QUEUE.size)
-                SAMPLE_MUSIC_QUEUE[trackIndex]
+                MusicTrack(
+                    title = "No Music Playing",
+                    artist = "Tap to open Spotify",
+                    album = "",
+                    elapsedLabel = "0:00",
+                    durationLabel = "--:--",
+                    progress = 0f,
+                    isLiveSession = false,
+                )
             }
         }
     }
@@ -284,6 +322,10 @@ private suspend fun dispatchMusicTransportAction(
     dispatchControl: (Context) -> Boolean,
     updateFallbackPrefs: (MutablePreferences) -> Unit,
 ) {
+    if (!MediaSessionControllerHelper.isNotificationListenerEnabled(context)) {
+        MediaSessionControllerHelper.refreshAllMusicWidgets(context)
+        return
+    }
     val hasController = MediaSessionControllerHelper.getPrimaryMediaController(context) != null
     dispatchControl(context)
     if (hasController) {
@@ -373,10 +415,39 @@ fun MusicWidgetContent(
     albumArtBitmap: Bitmap? = null,
     isPlaying: Boolean = true,
     isFavorite: Boolean = false,
+    hasNotificationAccess: Boolean = true,
+    livePackageName: String? = null,
 ) {
     val size = LocalSize.current
+    val context = LocalContext.current
+    val openAppAction = actionStartActivity(
+        WidgetLaunchTrampolineActivity.createIntent(
+            context = context,
+            target = if (hasNotificationAccess) {
+                WidgetLaunchTrampolineActivity.TARGET_MUSIC
+            } else {
+                WidgetLaunchTrampolineActivity.TARGET_NOTIFICATION_ACCESS
+            },
+            packageName = if (hasNotificationAccess) livePackageName else null,
+        ),
+    )
     val playPauseIcon = if (isPlaying) R.drawable.ic_music_pause else R.drawable.ic_music_play
     val favoriteIcon = if (isFavorite) R.drawable.ic_music_heart_filled else R.drawable.ic_music_heart_outline
+    val containerColor = if (hasNotificationAccess) {
+        GlanceTheme.colors.primaryContainer
+    } else {
+        GlanceTheme.colors.errorContainer
+    }
+    val titleColor = if (hasNotificationAccess) {
+        GlanceTheme.colors.onPrimaryContainer
+    } else {
+        GlanceTheme.colors.onErrorContainer
+    }
+    val subtitleColor = if (hasNotificationAccess) {
+        GlanceTheme.colors.primary
+    } else {
+        GlanceTheme.colors.onErrorContainer
+    }
 
     if (size.width >= 240.dp) {
         // Expressive 4x2 Material You Media Player Widget
@@ -384,19 +455,19 @@ fun MusicWidgetContent(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .appWidgetBackground()
-                .background(GlanceTheme.colors.primaryContainer)
+                .background(containerColor)
                 .cornerRadius(28.dp)
+                .clickable(openAppAction)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val artSize = (size.height - 28.dp).coerceAtMost(112.dp)
-            if (albumArtBitmap != null) {
+            if (albumArtBitmap != null && hasNotificationAccess) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(artSize)
-                        .cornerRadius(24.dp)
-                        .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                        .cornerRadius(24.dp),
                 ) {
                     Image(
                         provider = ImageProvider(albumArtBitmap),
@@ -409,27 +480,41 @@ fun MusicWidgetContent(
                 }
             } else {
                 // Scalloped Vinyl / Album Art Medallion
+                val medallionBg = if (hasNotificationAccess) {
+                    GlanceTheme.colors.tertiaryContainer
+                } else {
+                    GlanceTheme.colors.error
+                }
+                val medallionIconBg = if (hasNotificationAccess) {
+                    GlanceTheme.colors.primary
+                } else {
+                    GlanceTheme.colors.onError
+                }
+                val medallionIconTint = if (hasNotificationAccess) {
+                    GlanceTheme.colors.onPrimary
+                } else {
+                    GlanceTheme.colors.error
+                }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(artSize)
                         .background(
                             imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
-                        )
-                        .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                            colorFilter = ColorFilter.tint(medallionBg),
+                        ),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = GlanceModifier
                             .size(44.dp)
-                            .background(GlanceTheme.colors.primary)
+                            .background(medallionIconBg)
                             .cornerRadius(22.dp),
                     ) {
                         Image(
                             provider = ImageProvider(R.drawable.ic_music_note),
                             contentDescription = track.album,
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
+                            colorFilter = ColorFilter.tint(medallionIconTint),
                             modifier = GlanceModifier.size(24.dp),
                         )
                     }
@@ -453,7 +538,7 @@ fun MusicWidgetContent(
                         Text(
                             text = track.title,
                             style = TextStyle(
-                                color = GlanceTheme.colors.onPrimaryContainer,
+                                color = titleColor,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                             ),
@@ -467,7 +552,7 @@ fun MusicWidgetContent(
                         Text(
                             text = subtitle,
                             style = TextStyle(
-                                color = GlanceTheme.colors.primary,
+                                color = subtitleColor,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                             ),
@@ -475,17 +560,19 @@ fun MusicWidgetContent(
                         )
                     }
 
-                    Spacer(modifier = GlanceModifier.width(6.dp))
+                    if (hasNotificationAccess) {
+                        Spacer(modifier = GlanceModifier.width(6.dp))
 
-                    MusicCircleIconButton(
-                        iconRes = favoriteIcon,
-                        contentDescription = "Favorite track",
-                        containerColor = GlanceTheme.colors.secondaryContainer,
-                        contentColor = if (isFavorite) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSecondaryContainer,
-                        buttonSize = 34.dp,
-                        iconSize = 18.dp,
-                        onClick = actionRunCallback<ToggleFavoriteMusicAction>(),
-                    )
+                        MusicCircleIconButton(
+                            iconRes = favoriteIcon,
+                            contentDescription = "Favorite track",
+                            containerColor = GlanceTheme.colors.secondaryContainer,
+                            contentColor = if (isFavorite) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSecondaryContainer,
+                            buttonSize = 34.dp,
+                            iconSize = 18.dp,
+                            onClick = actionRunCallback<ToggleFavoriteMusicAction>(),
+                        )
+                    }
                 }
 
                 Spacer(modifier = GlanceModifier.height(8.dp))
@@ -496,66 +583,78 @@ fun MusicWidgetContent(
                         .fillMaxWidth()
                         .height(6.dp)
                         .cornerRadius(3.dp),
-                    color = GlanceTheme.colors.primary,
+                    color = if (hasNotificationAccess) GlanceTheme.colors.primary else GlanceTheme.colors.error,
                     backgroundColor = GlanceTheme.colors.surfaceVariant,
                 )
 
                 Spacer(modifier = GlanceModifier.height(8.dp))
 
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                if (hasNotificationAccess) {
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "${track.elapsedLabel} / ${track.durationLabel}",
+                            style = TextStyle(
+                                color = titleColor,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            modifier = GlanceModifier.defaultWeight(),
+                        )
+
+                        MusicCircleIconButton(
+                            iconRes = R.drawable.ic_music_prev,
+                            contentDescription = "Previous track",
+                            containerColor = GlanceTheme.colors.secondaryContainer,
+                            contentColor = GlanceTheme.colors.onSecondaryContainer,
+                            buttonSize = 36.dp,
+                            iconSize = 20.dp,
+                            onClick = actionRunCallback<PreviousTrackMusicAction>(),
+                        )
+
+                        Spacer(modifier = GlanceModifier.width(8.dp))
+
+                        // Expressive Pill Play/Pause FAB
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = GlanceModifier
+                                .width(52.dp)
+                                .height(36.dp)
+                                .background(GlanceTheme.colors.primary)
+                                .cornerRadius(18.dp)
+                                .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                        ) {
+                            Image(
+                                provider = ImageProvider(playPauseIcon),
+                                contentDescription = if (isPlaying) "Pause" else "Play",
+                                colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
+                                modifier = GlanceModifier.size(22.dp),
+                            )
+                        }
+
+                        Spacer(modifier = GlanceModifier.width(8.dp))
+
+                        MusicCircleIconButton(
+                            iconRes = R.drawable.ic_music_next,
+                            contentDescription = "Next track",
+                            containerColor = GlanceTheme.colors.secondaryContainer,
+                            contentColor = GlanceTheme.colors.onSecondaryContainer,
+                            buttonSize = 36.dp,
+                            iconSize = 20.dp,
+                            onClick = actionRunCallback<NextTrackMusicAction>(),
+                        )
+                    }
+                } else {
                     Text(
-                        text = "${track.elapsedLabel} / ${track.durationLabel}",
+                        text = "Tap to grant permission",
                         style = TextStyle(
-                            color = GlanceTheme.colors.onPrimaryContainer,
+                            color = titleColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                         ),
-                        modifier = GlanceModifier.defaultWeight(),
-                    )
-
-                    MusicCircleIconButton(
-                        iconRes = R.drawable.ic_music_prev,
-                        contentDescription = "Previous track",
-                        containerColor = GlanceTheme.colors.secondaryContainer,
-                        contentColor = GlanceTheme.colors.onSecondaryContainer,
-                        buttonSize = 36.dp,
-                        iconSize = 20.dp,
-                        onClick = actionRunCallback<PreviousTrackMusicAction>(),
-                    )
-
-                    Spacer(modifier = GlanceModifier.width(8.dp))
-
-                    // Expressive Pill Play/Pause FAB
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = GlanceModifier
-                            .width(52.dp)
-                            .height(36.dp)
-                            .background(GlanceTheme.colors.primary)
-                            .cornerRadius(18.dp)
-                            .clickable(actionRunCallback<PlayPauseMusicAction>()),
-                    ) {
-                        Image(
-                            provider = ImageProvider(playPauseIcon),
-                            contentDescription = if (isPlaying) "Pause" else "Play",
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
-                            modifier = GlanceModifier.size(22.dp),
-                        )
-                    }
-
-                    Spacer(modifier = GlanceModifier.width(8.dp))
-
-                    MusicCircleIconButton(
-                        iconRes = R.drawable.ic_music_next,
-                        contentDescription = "Next track",
-                        containerColor = GlanceTheme.colors.secondaryContainer,
-                        contentColor = GlanceTheme.colors.onSecondaryContainer,
-                        buttonSize = 36.dp,
-                        iconSize = 20.dp,
-                        onClick = actionRunCallback<NextTrackMusicAction>(),
+                        maxLines = 1,
                     )
                 }
             }
@@ -566,8 +665,9 @@ fun MusicWidgetContent(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .appWidgetBackground()
-                .background(GlanceTheme.colors.primaryContainer)
+                .background(containerColor)
                 .cornerRadius(28.dp)
+                .clickable(openAppAction)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -575,7 +675,7 @@ fun MusicWidgetContent(
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (albumArtBitmap != null) {
+                if (albumArtBitmap != null && hasNotificationAccess) {
                     Image(
                         provider = ImageProvider(albumArtBitmap),
                         contentDescription = null,
@@ -591,29 +691,35 @@ fun MusicWidgetContent(
                             .size(40.dp)
                             .background(
                                 imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                                colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                                colorFilter = ColorFilter.tint(
+                                    if (hasNotificationAccess) GlanceTheme.colors.tertiaryContainer else GlanceTheme.colors.error,
+                                ),
                             ),
                     ) {
                         Image(
                             provider = ImageProvider(R.drawable.ic_music_note),
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onTertiaryContainer),
+                            colorFilter = ColorFilter.tint(
+                                if (hasNotificationAccess) GlanceTheme.colors.onTertiaryContainer else GlanceTheme.colors.onError,
+                            ),
                             modifier = GlanceModifier.size(20.dp),
                         )
                     }
                 }
 
-                Spacer(modifier = GlanceModifier.defaultWeight())
+                if (hasNotificationAccess) {
+                    Spacer(modifier = GlanceModifier.defaultWeight())
 
-                MusicCircleIconButton(
-                    iconRes = favoriteIcon,
-                    contentDescription = "Favorite",
-                    containerColor = GlanceTheme.colors.secondaryContainer,
-                    contentColor = if (isFavorite) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSecondaryContainer,
-                    buttonSize = 32.dp,
-                    iconSize = 16.dp,
-                    onClick = actionRunCallback<ToggleFavoriteMusicAction>(),
-                )
+                    MusicCircleIconButton(
+                        iconRes = favoriteIcon,
+                        contentDescription = "Favorite",
+                        containerColor = GlanceTheme.colors.secondaryContainer,
+                        contentColor = if (isFavorite) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSecondaryContainer,
+                        buttonSize = 32.dp,
+                        iconSize = 16.dp,
+                        onClick = actionRunCallback<ToggleFavoriteMusicAction>(),
+                    )
+                }
             }
 
             Spacer(modifier = GlanceModifier.height(6.dp))
@@ -621,7 +727,7 @@ fun MusicWidgetContent(
             Text(
                 text = track.title,
                 style = TextStyle(
-                    color = GlanceTheme.colors.onPrimaryContainer,
+                    color = titleColor,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -630,7 +736,7 @@ fun MusicWidgetContent(
             Text(
                 text = track.artist,
                 style = TextStyle(
-                    color = GlanceTheme.colors.primary,
+                    color = subtitleColor,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -639,49 +745,61 @@ fun MusicWidgetContent(
 
             Spacer(modifier = GlanceModifier.defaultWeight())
 
-            Row(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MusicCircleIconButton(
-                    iconRes = R.drawable.ic_music_prev,
-                    contentDescription = "Previous",
-                    containerColor = GlanceTheme.colors.secondaryContainer,
-                    contentColor = GlanceTheme.colors.onSecondaryContainer,
-                    buttonSize = 32.dp,
-                    iconSize = 18.dp,
-                    onClick = actionRunCallback<PreviousTrackMusicAction>(),
-                )
-
-                Spacer(modifier = GlanceModifier.width(6.dp))
-
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = GlanceModifier
-                        .defaultWeight()
-                        .height(32.dp)
-                        .background(GlanceTheme.colors.primary)
-                        .cornerRadius(16.dp)
-                        .clickable(actionRunCallback<PlayPauseMusicAction>()),
+            if (hasNotificationAccess) {
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Image(
-                        provider = ImageProvider(playPauseIcon),
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
-                        modifier = GlanceModifier.size(18.dp),
+                    MusicCircleIconButton(
+                        iconRes = R.drawable.ic_music_prev,
+                        contentDescription = "Previous",
+                        containerColor = GlanceTheme.colors.secondaryContainer,
+                        contentColor = GlanceTheme.colors.onSecondaryContainer,
+                        buttonSize = 32.dp,
+                        iconSize = 18.dp,
+                        onClick = actionRunCallback<PreviousTrackMusicAction>(),
+                    )
+
+                    Spacer(modifier = GlanceModifier.width(6.dp))
+
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = GlanceModifier
+                            .defaultWeight()
+                            .height(32.dp)
+                            .background(GlanceTheme.colors.primary)
+                            .cornerRadius(16.dp)
+                            .clickable(actionRunCallback<PlayPauseMusicAction>()),
+                    ) {
+                        Image(
+                            provider = ImageProvider(playPauseIcon),
+                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
+                            modifier = GlanceModifier.size(18.dp),
+                        )
+                    }
+
+                    Spacer(modifier = GlanceModifier.width(6.dp))
+
+                    MusicCircleIconButton(
+                        iconRes = R.drawable.ic_music_next,
+                        contentDescription = "Next",
+                        containerColor = GlanceTheme.colors.secondaryContainer,
+                        contentColor = GlanceTheme.colors.onSecondaryContainer,
+                        buttonSize = 32.dp,
+                        iconSize = 18.dp,
+                        onClick = actionRunCallback<NextTrackMusicAction>(),
                     )
                 }
-
-                Spacer(modifier = GlanceModifier.width(6.dp))
-
-                MusicCircleIconButton(
-                    iconRes = R.drawable.ic_music_next,
-                    contentDescription = "Next",
-                    containerColor = GlanceTheme.colors.secondaryContainer,
-                    contentColor = GlanceTheme.colors.onSecondaryContainer,
-                    buttonSize = 32.dp,
-                    iconSize = 18.dp,
-                    onClick = actionRunCallback<NextTrackMusicAction>(),
+            } else {
+                Text(
+                    text = "Tap to grant permission",
+                    style = TextStyle(
+                        color = titleColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    maxLines = 1,
                 )
             }
         }
