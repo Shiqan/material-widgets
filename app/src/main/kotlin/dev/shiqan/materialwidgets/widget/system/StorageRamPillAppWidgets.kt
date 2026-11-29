@@ -1,8 +1,8 @@
 package dev.shiqan.materialwidgets.widget.system
 
 import android.content.Context
-import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -16,6 +16,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -46,8 +47,10 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.newTaskIntent
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.util.Locale
 
@@ -105,64 +108,22 @@ fun StoragePillWidgetContent(
     snapshot: StorageRamSnapshot,
     @Suppress("UNUSED_PARAMETER") revision: Int = 0,
 ) {
-    val size = LocalSize.current
-    val pillHeight = (size.height * 0.56f).coerceIn(34.dp, 54.dp)
-    val storageIntent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
     val label = String.format(
         Locale.getDefault(),
         "%.0f GB/%.0f GB",
         snapshot.storageUsedGb,
         snapshot.storageTotalGb,
     )
-
-    Row(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .appWidgetBackground()
-            .background(GlanceTheme.colors.secondaryContainer)
-            .cornerRadius(24.dp)
-            .clickable(actionStartActivity(storageIntent)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Left: Storage Icon
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = GlanceModifier
-                .defaultWeight()
-                .fillMaxHeight(),
-        ) {
-            Image(
-                provider = ImageProvider(R.drawable.ic_storage),
-                contentDescription = "Internal Storage",
-                colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
-                modifier = GlanceModifier.size(22.dp),
-            )
-        }
-
-        // Right: Flush-right rounded pill with usage text
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = GlanceModifier
-                .height(pillHeight)
-                .background(
-                    imageProvider = ImageProvider(R.drawable.bg_pill_flush_right),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
-                )
-                .padding(horizontal = 14.dp),
-        ) {
-            Text(
-                text = label,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onTertiaryContainer,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                maxLines = 1,
-            )
-        }
-    }
+    SystemMetricPillContent(
+        iconRes = R.drawable.ic_storage,
+        iconContentDescription = "Internal Storage",
+        label = label,
+        pillDrawableRes = R.drawable.bg_pill_flush_right,
+        pillContainerColor = GlanceTheme.colors.tertiaryContainer,
+        pillContentColor = GlanceTheme.colors.onTertiaryContainer,
+        pillOnLeft = false,
+        onClick = actionStartActivity(newTaskIntent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)),
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -232,14 +193,74 @@ fun RamPillWidgetContent(
     snapshot: StorageRamSnapshot,
     @Suppress("UNUSED_PARAMETER") revision: Int = 0,
 ) {
-    val size = LocalSize.current
-    val pillHeight = (size.height * 0.56f).coerceIn(34.dp, 54.dp)
     val label = String.format(
         Locale.getDefault(),
         "%.1f GB / %.0f GB",
         snapshot.ramUsedGb,
         snapshot.ramTotalGb,
     )
+    SystemMetricPillContent(
+        iconRes = R.drawable.ic_memory,
+        iconContentDescription = "Memory / RAM",
+        label = label,
+        pillDrawableRes = R.drawable.bg_pill_flush_left,
+        pillContainerColor = GlanceTheme.colors.primaryContainer,
+        pillContentColor = GlanceTheme.colors.onPrimaryContainer,
+        pillOnLeft = true,
+        onClick = actionRunCallback<RefreshRamPillAction>(),
+    )
+}
+
+@Composable
+private fun SystemMetricPillContent(
+    @DrawableRes iconRes: Int,
+    iconContentDescription: String,
+    label: String,
+    @DrawableRes pillDrawableRes: Int,
+    pillContainerColor: ColorProvider,
+    pillContentColor: ColorProvider,
+    pillOnLeft: Boolean,
+    onClick: Action,
+) {
+    val size = LocalSize.current
+    val pillHeight = (size.height * 0.56f).coerceIn(34.dp, 54.dp)
+
+    val iconSlot: @Composable (GlanceModifier) -> Unit = { weightModifier ->
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = weightModifier.fillMaxHeight(),
+        ) {
+            Image(
+                provider = ImageProvider(iconRes),
+                contentDescription = iconContentDescription,
+                colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
+                modifier = GlanceModifier.size(22.dp),
+            )
+        }
+    }
+
+    val pillSlot: @Composable () -> Unit = {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = GlanceModifier
+                .height(pillHeight)
+                .background(
+                    imageProvider = ImageProvider(pillDrawableRes),
+                    colorFilter = ColorFilter.tint(pillContainerColor),
+                )
+                .padding(horizontal = 14.dp),
+        ) {
+            Text(
+                text = label,
+                style = TextStyle(
+                    color = pillContentColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+                maxLines = 1,
+            )
+        }
+    }
 
     Row(
         modifier = GlanceModifier
@@ -247,44 +268,15 @@ fun RamPillWidgetContent(
             .appWidgetBackground()
             .background(GlanceTheme.colors.secondaryContainer)
             .cornerRadius(24.dp)
-            .clickable(actionRunCallback<RefreshRamPillAction>()),
+            .clickable(onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Flush-left rounded pill with RAM usage text
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = GlanceModifier
-                .height(pillHeight)
-                .background(
-                    imageProvider = ImageProvider(R.drawable.bg_pill_flush_left),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.primaryContainer),
-                )
-                .padding(horizontal = 14.dp),
-        ) {
-            Text(
-                text = label,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onPrimaryContainer,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                maxLines = 1,
-            )
-        }
-
-        // Right: Memory Chip Icon
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = GlanceModifier
-                .defaultWeight()
-                .fillMaxHeight(),
-        ) {
-            Image(
-                provider = ImageProvider(R.drawable.ic_memory),
-                contentDescription = "Memory / RAM",
-                colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
-                modifier = GlanceModifier.size(22.dp),
-            )
+        if (pillOnLeft) {
+            pillSlot()
+            iconSlot(GlanceModifier.defaultWeight())
+        } else {
+            iconSlot(GlanceModifier.defaultWeight())
+            pillSlot()
         }
     }
 }

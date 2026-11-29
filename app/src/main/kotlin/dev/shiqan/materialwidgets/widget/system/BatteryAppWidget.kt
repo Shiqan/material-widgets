@@ -55,6 +55,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.newTaskIntent
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.util.Locale
 
@@ -177,9 +179,7 @@ fun BatteryWidgetContent(
     @Suppress("UNUSED_PARAMETER") revision: Int = 0,
 ) {
     val size = LocalSize.current
-    val batteryIntent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val batteryIntent = newTaskIntent(Intent.ACTION_POWER_USAGE_SUMMARY)
 
     val iconRes = if (snapshot.isCharging) {
         R.drawable.ic_battery_charging
@@ -225,9 +225,9 @@ fun BatteryWidgetContent(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(38.dp)
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.primaryContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_badge_12,
+                            GlanceTheme.colors.primaryContainer,
                         ),
                 ) {
                     Image(
@@ -293,9 +293,9 @@ fun BatteryWidgetContent(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(cookieSize)
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                            colorFilter = ColorFilter.tint(badgeContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_cookie,
+                            badgeContainer,
                         )
                         .clickable(actionStartActivity(batteryIntent)),
                 ) {
@@ -421,9 +421,9 @@ fun BatteryWidgetContent(
                     modifier = GlanceModifier
                         .size(cookieSize)
                         .appWidgetBackground()
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_cookie),
-                            colorFilter = ColorFilter.tint(cookieContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_cookie,
+                            cookieContainer,
                         )
                         .clickable(actionRunCallback<RefreshBatteryAction>()),
                 ) {

@@ -55,6 +55,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.newTaskIntent
+import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.util.Locale
 
@@ -73,13 +75,7 @@ object StorageRamReader {
     fun read(context: Context): StorageRamSnapshot {
         val (storageUsedGb, storageTotalGb, storagePercent) = try {
             val stat = StatFs(Environment.getDataDirectory().path)
-            val total = stat.totalBytes.coerceAtLeast(1L)
-            val avail = stat.availableBytes.coerceIn(0L, total)
-            val used = (total - avail).coerceAtLeast(0L)
-            val usedGb = used / BYTES_PER_GB
-            val totalGb = total / BYTES_PER_GB
-            val pct = ((used * 100f) / total.toFloat()).toInt().coerceIn(0, 100)
-            Triple(usedGb, totalGb, pct)
+            computeUsage(totalBytes = stat.totalBytes, availBytes = stat.availableBytes)
         } catch (_: Exception) {
             Triple(58.4f, 128f, 46)
         }
@@ -89,13 +85,7 @@ object StorageRamReader {
             val memInfo = ActivityManager.MemoryInfo()
             if (am != null) {
                 am.getMemoryInfo(memInfo)
-                val total = memInfo.totalMem.coerceAtLeast(1L)
-                val avail = memInfo.availMem.coerceIn(0L, total)
-                val used = (total - avail).coerceAtLeast(0L)
-                val usedGb = used / BYTES_PER_GB
-                val totalGb = total / BYTES_PER_GB
-                val pct = ((used * 100f) / total.toFloat()).toInt().coerceIn(0, 100)
-                Triple(usedGb, totalGb, pct)
+                computeUsage(totalBytes = memInfo.totalMem, availBytes = memInfo.availMem)
             } else {
                 Triple(5.2f, 8.0f, 65)
             }
@@ -111,6 +101,16 @@ object StorageRamReader {
             ramTotalGb = ramTotalGb,
             ramPercent = ramPercent,
         )
+    }
+
+    private fun computeUsage(totalBytes: Long, availBytes: Long): Triple<Float, Float, Int> {
+        val total = totalBytes.coerceAtLeast(1L)
+        val avail = availBytes.coerceIn(0L, total)
+        val used = (total - avail).coerceAtLeast(0L)
+        val usedGb = used / BYTES_PER_GB
+        val totalGb = total / BYTES_PER_GB
+        val pct = ((used * 100f) / total.toFloat()).toInt().coerceIn(0, 100)
+        return Triple(usedGb, totalGb, pct)
     }
 }
 
@@ -178,9 +178,7 @@ fun StorageRamWidgetContent(
     @Suppress("UNUSED_PARAMETER") revision: Int = 0,
 ) {
     val size = LocalSize.current
-    val storageIntent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    val storageIntent = newTaskIntent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
 
     val storageLabel = String.format(
         Locale.getDefault(),
@@ -225,9 +223,9 @@ fun StorageRamWidgetContent(
                         contentAlignment = Alignment.Center,
                         modifier = GlanceModifier
                             .size(34.dp)
-                            .background(
-                                imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                                colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                            .scallopedBackground(
+                                R.drawable.bg_scalloped_badge_12,
+                                GlanceTheme.colors.tertiaryContainer,
                             ),
                     ) {
                         Image(
@@ -381,9 +379,9 @@ fun StorageRamWidgetContent(
                     contentAlignment = Alignment.Center,
                     modifier = GlanceModifier
                         .size(36.dp)
-                        .background(
-                            imageProvider = ImageProvider(R.drawable.bg_scalloped_badge_12),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.tertiaryContainer),
+                        .scallopedBackground(
+                            R.drawable.bg_scalloped_badge_12,
+                            GlanceTheme.colors.tertiaryContainer,
                         ),
                 ) {
                     Image(
