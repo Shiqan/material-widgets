@@ -34,6 +34,10 @@ local.properties
 # Keystore files
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pepk
+keystore.properties
 
 # External native build folder generated in Android Studio
 .externalNativeBuild/
