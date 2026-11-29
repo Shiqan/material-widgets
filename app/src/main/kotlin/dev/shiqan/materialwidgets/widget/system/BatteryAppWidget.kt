@@ -17,6 +17,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -55,7 +56,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
-import dev.shiqan.materialwidgets.widget.util.newTaskIntent
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.util.Locale
@@ -179,7 +180,10 @@ fun BatteryWidgetContent(
     @Suppress("UNUSED_PARAMETER") revision: Int = 0,
 ) {
     val size = LocalSize.current
-    val batteryIntent = newTaskIntent(Intent.ACTION_POWER_USAGE_SUMMARY)
+    val batteryIntent = WidgetLaunchTrampolineActivity.createIntent(
+        context = LocalContext.current,
+        target = WidgetLaunchTrampolineActivity.TARGET_BATTERY,
+    )
 
     val iconRes = if (snapshot.isCharging) {
         R.drawable.ic_battery_charging
@@ -217,7 +221,7 @@ fun BatteryWidgetContent(
                     .appWidgetBackground()
                     .background(pillContainer)
                     .cornerRadius(28.dp)
-                    .clickable(actionRunCallback<RefreshBatteryAction>())
+                    .clickable(actionStartActivity(batteryIntent))
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -337,6 +341,7 @@ fun BatteryWidgetContent(
                         .fillMaxHeight()
                         .background(GlanceTheme.colors.secondaryContainer)
                         .cornerRadius(22.dp)
+                        .clickable(actionStartActivity(batteryIntent))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -425,7 +430,7 @@ fun BatteryWidgetContent(
                             R.drawable.bg_scalloped_cookie,
                             cookieContainer,
                         )
-                        .clickable(actionRunCallback<RefreshBatteryAction>()),
+                        .clickable(actionStartActivity(batteryIntent)),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -436,8 +441,7 @@ fun BatteryWidgetContent(
                             modifier = GlanceModifier
                                 .background(GlanceTheme.colors.secondaryContainer)
                                 .cornerRadius(12.dp)
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                                .clickable(actionStartActivity(batteryIntent)),
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Image(

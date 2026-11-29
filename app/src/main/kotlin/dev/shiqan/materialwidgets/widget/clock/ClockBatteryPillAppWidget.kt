@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -46,6 +47,7 @@ import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.system.BatteryStatusReader
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
+import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
 import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
@@ -149,6 +151,10 @@ fun ClockBatteryPillWidgetContent(
     val timeText = now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault()))
 
     val alarmIntent = alarmClockIntent()
+    val batteryIntent = WidgetLaunchTrampolineActivity.createIntent(
+        context = LocalContext.current,
+        target = WidgetLaunchTrampolineActivity.TARGET_BATTERY,
+    )
 
     Column(
         modifier = GlanceModifier
@@ -213,6 +219,7 @@ fun ClockBatteryPillWidgetContent(
                 textAlign = TextAlign.Center,
             ),
             maxLines = 1,
+            modifier = GlanceModifier.clickable(actionStartActivity(batteryIntent)),
         )
     }
 }
