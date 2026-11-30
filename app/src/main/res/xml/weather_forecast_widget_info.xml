@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/weather_forecast_widget_description"
+    android:initialLayout="@layout/widget_preview_weather_forecast"
+    android:previewLayout="@layout/widget_preview_weather_forecast"
+    android:maxResizeHeight="@dimen/weather_widget_max_resize_height"
+    android:maxResizeWidth="@dimen/weather_widget_max_resize_width"
+    android:minHeight="@dimen/music_widget_min_height"
+    android:minResizeHeight="@dimen/music_widget_min_resize_height"
+    android:minResizeWidth="@dimen/music_widget_min_width"
+    android:minWidth="@dimen/music_widget_min_width"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen|keyguard" />

@@ -78,6 +78,24 @@ data class HourlyForecast(
         get() = WeatherRepository.iconForWeatherCode(weatherCode)
 }
 
+data class DailyForecast(
+    val dayLabel: String,
+    val highCelsius: Int,
+    val lowCelsius: Int,
+    val weatherCode: Int = 2,
+) {
+    @get:DrawableRes
+    val iconRes: Int
+        get() = WeatherRepository.iconForWeatherCode(weatherCode)
+}
+
+val DEFAULT_DAILY_FORECAST = listOf(
+    DailyForecast("Tue", 19, 11, 2),
+    DailyForecast("Wed", 21, 12, 1),
+    DailyForecast("Thu", 17, 10, 61),
+    DailyForecast("Fri", 20, 12, 0),
+)
+
 data class WeatherSnapshot(
     val city: String,
     val condition: String,
@@ -90,6 +108,9 @@ data class WeatherSnapshot(
     @param:DrawableRes val iconRes: Int,
     val forecastHours: List<HourlyForecast>,
     val isLive: Boolean = false,
+    val sunrise: String = "06:42",
+    val sunset: String = "17:18",
+    val dailyForecast: List<DailyForecast> = DEFAULT_DAILY_FORECAST,
 )
 
 val SAMPLE_WEATHER_STATES = listOf(
@@ -167,6 +188,9 @@ object WeatherRepository {
     private const val KEY_UV_INDEX = "uv_index"
     private const val KEY_WEATHER_CODE = "weather_code"
     private const val KEY_FORECAST_SERIALIZED = "forecast_serialized"
+    private const val KEY_DAILY_SERIALIZED = "daily_serialized"
+    private const val KEY_SUNRISE = "sunrise"
+    private const val KEY_SUNSET = "sunset"
     private const val KEY_LAST_UPDATED_MS = "last_updated_ms"
 
     const val DEFAULT_CITY = "Amsterdam"
@@ -214,6 +238,10 @@ object WeatherRepository {
         val forecastRaw = p.getString(KEY_FORECAST_SERIALIZED, null)
         val forecast = deserializeForecast(forecastRaw, fallbackWeatherCode = code)
             .ifEmpty { SAMPLE_WEATHER_STATES.first().forecastHours }
+        val daily = deserializeDailyForecast(p.getString(KEY_DAILY_SERIALIZED, null), fallbackWeatherCode = code)
+            .ifEmpty { DEFAULT_DAILY_FORECAST }
+        val sunrise = p.getString(KEY_SUNRISE, "06:42") ?: "06:42"
+        val sunset = p.getString(KEY_SUNSET, "17:18") ?: "17:18"
 
         return WeatherSnapshot(
             city = city,
@@ -227,6 +255,9 @@ object WeatherRepository {
             iconRes = iconForWeatherCode(code),
             forecastHours = forecast,
             isLive = true,
+            sunrise = sunrise,
+            sunset = sunset,
+            dailyForecast = daily,
         )
     }
 
@@ -283,6 +314,9 @@ object WeatherRepository {
                 .putString(KEY_UV_INDEX, snapshot.uvIndex)
                 .putInt(KEY_WEATHER_CODE, weatherCodeForIcon(snapshot.iconRes))
                 .putString(KEY_FORECAST_SERIALIZED, serializeForecast(snapshot.forecastHours))
+                .putString(KEY_DAILY_SERIALIZED, serializeDailyForecast(snapshot.dailyForecast))
+                .putString(KEY_SUNRISE, snapshot.sunrise)
+                .putString(KEY_SUNSET, snapshot.sunset)
                 .putLong(KEY_LAST_UPDATED_MS, System.currentTimeMillis())
                 .apply()
 
@@ -315,6 +349,9 @@ object WeatherRepository {
             glancePrefs[WeatherAppWidget.KEY_UV_INDEX] = snapshot.uvIndex
             glancePrefs[WeatherAppWidget.KEY_WEATHER_CODE] = code
             glancePrefs[WeatherAppWidget.KEY_FORECAST] = serializedForecast
+            glancePrefs[WeatherAppWidget.KEY_DAILY_FORECAST] = serializeDailyForecast(snapshot.dailyForecast)
+            glancePrefs[WeatherAppWidget.KEY_SUNRISE] = snapshot.sunrise
+            glancePrefs[WeatherAppWidget.KEY_SUNSET] = snapshot.sunset
             glancePrefs[WeatherAppWidget.KEY_LAST_UPDATED] = lastUpdated
         }
 
@@ -323,6 +360,7 @@ object WeatherRepository {
             Triple(WeatherPillAppWidget::class.java, WeatherPillAppWidgetReceiver::class, ::WeatherPillAppWidget),
             Triple(WeatherTiltedPillAppWidget::class.java, WeatherTiltedPillAppWidgetReceiver::class, ::WeatherTiltedPillAppWidget),
             Triple(WeatherTiltedPillReverseAppWidget::class.java, WeatherTiltedPillReverseAppWidgetReceiver::class, ::WeatherTiltedPillReverseAppWidget),
+            Triple(WeatherForecastAppWidget::class.java, WeatherForecastAppWidgetReceiver::class, ::WeatherForecastAppWidget),
         )
         for ((widgetClass, receiverClass, createWidget) in targets) {
             for (glanceId in manager.getGlanceIds(widgetClass)) {
@@ -354,6 +392,12 @@ object WeatherRepository {
                 fallbackWeatherCode = resolvedCode,
             ).ifEmpty { fallbackSnapshot.forecastHours },
             isLive = (prefs[WeatherAppWidget.KEY_LAST_UPDATED] ?: 0L) > 0L || fallbackSnapshot.isLive,
+            sunrise = prefs[WeatherAppWidget.KEY_SUNRISE] ?: fallbackSnapshot.sunrise,
+            sunset = prefs[WeatherAppWidget.KEY_SUNSET] ?: fallbackSnapshot.sunset,
+            dailyForecast = deserializeDailyForecast(
+                serialized = prefs[WeatherAppWidget.KEY_DAILY_FORECAST],
+                fallbackWeatherCode = resolvedCode,
+            ).ifEmpty { fallbackSnapshot.dailyForecast },
         )
     }
 
@@ -400,8 +444,8 @@ object WeatherRepository {
             "?latitude=$latitude&longitude=$longitude" +
             "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
             "&hourly=temperature_2m,weather_code" +
-            "&daily=temperature_2m_max,temperature_2m_min,uv_index_max" +
-            "&temperature_unit=celsius&wind_speed_unit=kmh&timezone=auto&forecast_days=2"
+            "&daily=temperature_2m_max,temperature_2m_min,uv_index_max,weather_code,sunrise,sunset" +
+            "&temperature_unit=celsius&wind_speed_unit=kmh&timezone=auto&forecast_days=5"
 
         val response = httpGet(url)
         val root = JSONObject(response)
@@ -419,6 +463,9 @@ object WeatherRepository {
         val lowC = daily?.optJSONArray("temperature_2m_min")?.optDouble(0, tempC - 4.0)?.roundToInt()
             ?: (tempC - 4)
         val uvMax = daily?.optJSONArray("uv_index_max")?.optDouble(0, 4.0) ?: 4.0
+        val sunrise = daily?.optJSONArray("sunrise")?.optString(0)?.substringAfter('T', "06:42")?.take(5) ?: "06:42"
+        val sunset = daily?.optJSONArray("sunset")?.optString(0)?.substringAfter('T', "17:18")?.take(5) ?: "17:18"
+        val dailyForecast = parseDailyForecast(daily, tempC, weatherCode)
 
         val hourly = root.optJSONObject("hourly")
         val forecastHours = parseUpcomingForecastHours(hourly, currentIsoTime, tempC, weatherCode)
@@ -435,6 +482,9 @@ object WeatherRepository {
             iconRes = iconForWeatherCode(weatherCode),
             forecastHours = forecastHours,
             isLive = true,
+            sunrise = sunrise,
+            sunset = sunset,
+            dailyForecast = dailyForecast,
         )
     }
 
@@ -570,6 +620,56 @@ object WeatherRepository {
             }
         }
     }
+
+    private fun parseDailyForecast(
+        daily: JSONObject?,
+        fallbackTempC: Int,
+        fallbackWeatherCode: Int,
+    ): List<DailyForecast> {
+        if (daily == null) return DEFAULT_DAILY_FORECAST
+        val dates = daily.optJSONArray("time") ?: return DEFAULT_DAILY_FORECAST
+        val highs = daily.optJSONArray("temperature_2m_max") ?: return DEFAULT_DAILY_FORECAST
+        val lows = daily.optJSONArray("temperature_2m_min") ?: return DEFAULT_DAILY_FORECAST
+        val codes = daily.optJSONArray("weather_code")
+
+        val result = mutableListOf<DailyForecast>()
+        val count = minOf(dates.length(), highs.length(), lows.length())
+        for (i in 1 until count) {
+            if (result.size >= 4) break
+            val dateStr = dates.optString(i)
+            val label = try {
+                java.time.LocalDate.parse(dateStr).format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault()))
+            } catch (_: Exception) {
+                "Day ${i + 1}"
+            }
+            val hi = highs.optDouble(i, (fallbackTempC + 2).toDouble()).roundToInt()
+            val lo = lows.optDouble(i, (fallbackTempC - 4).toDouble()).roundToInt()
+            val code = codes?.optInt(i, fallbackWeatherCode) ?: fallbackWeatherCode
+            result.add(DailyForecast(label, hi, lo, code))
+        }
+        return result.ifEmpty { DEFAULT_DAILY_FORECAST }
+    }
+
+    fun serializeDailyForecast(days: List<DailyForecast>): String =
+        days.joinToString("|") { "${it.dayLabel}=${it.highCelsius}=${it.lowCelsius}=${it.weatherCode}" }
+
+    fun deserializeDailyForecast(
+        serialized: String?,
+        fallbackWeatherCode: Int = 2,
+    ): List<DailyForecast> {
+        if (serialized.isNullOrBlank()) return emptyList()
+        return serialized.split("|").mapNotNull { entry ->
+            val parts = entry.split("=")
+            if (parts.size >= 3) {
+                val hi = parts[1].toIntOrNull() ?: return@mapNotNull null
+                val lo = parts[2].toIntOrNull() ?: return@mapNotNull null
+                val code = parts.getOrNull(3)?.toIntOrNull() ?: fallbackWeatherCode
+                DailyForecast(parts[0], hi, lo, code)
+            } else {
+                null
+            }
+        }
+    }
 }
 
 class WeatherAppWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -657,6 +757,9 @@ class WeatherAppWidget : BaseWeatherAppWidget(
         val KEY_UV_INDEX = stringPreferencesKey("weather_uv_index")
         val KEY_WEATHER_CODE = intPreferencesKey("weather_code")
         val KEY_FORECAST = stringPreferencesKey("weather_forecast_hours")
+        val KEY_DAILY_FORECAST = stringPreferencesKey("weather_daily_forecast")
+        val KEY_SUNRISE = stringPreferencesKey("weather_sunrise")
+        val KEY_SUNSET = stringPreferencesKey("weather_sunset")
         val KEY_LAST_UPDATED = longPreferencesKey("weather_last_updated")
     }
 }

@@ -72,6 +72,8 @@ import dev.shiqan.materialwidgets.widget.toggles.WifiToggleAppWidget
 import dev.shiqan.materialwidgets.widget.toggles.WifiToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherAppWidget
 import dev.shiqan.materialwidgets.widget.weather.WeatherAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.weather.WeatherForecastAppWidget
+import dev.shiqan.materialwidgets.widget.weather.WeatherForecastAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherPillAppWidget
 import dev.shiqan.materialwidgets.widget.weather.WeatherPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherTiltedPillAppWidget
@@ -104,6 +106,7 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(DatePillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { DatePillAppWidget() },
         WidgetPreviewSpec(CircleClockAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { CircleClockAppWidget() },
         WidgetPreviewSpec(WeatherAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { WeatherAppWidget() },
+        WidgetPreviewSpec(WeatherForecastAppWidgetReceiver::class.java, DpSize(320.dp, 150.dp)) { WeatherForecastAppWidget() },
         WidgetPreviewSpec(WeatherPillAppWidgetReceiver::class.java, DpSize(280.dp, 130.dp)) { WeatherPillAppWidget() },
         WidgetPreviewSpec(WeatherTiltedPillAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { WeatherTiltedPillAppWidget() },
         WidgetPreviewSpec(WeatherTiltedPillReverseAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { WeatherTiltedPillReverseAppWidget() },

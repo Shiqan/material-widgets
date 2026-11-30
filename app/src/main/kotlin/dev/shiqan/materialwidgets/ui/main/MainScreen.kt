@@ -131,6 +131,7 @@ import dev.shiqan.materialwidgets.widget.toggles.WifiToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.util.publishAllWidgetPreviews
 import dev.shiqan.materialwidgets.widget.util.requestPinGlanceWidget
 import dev.shiqan.materialwidgets.widget.weather.WeatherAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.weather.WeatherForecastAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherRepository
 import dev.shiqan.materialwidgets.widget.weather.WeatherTiltedPillAppWidgetReceiver
@@ -805,6 +806,13 @@ private val TOP_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.Cloud,
         colorRole = GalleryColorRole.SECONDARY,
         receiverClass = WeatherAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.weather_forecast_widget_name,
+        subtitle = "Multi-Day Forecast Card (4x2) • Sunrise/Sunset & 4-Day Outlook",
+        icon = Icons.Rounded.Cloud,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeatherForecastAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.weather_pill_widget_name,
