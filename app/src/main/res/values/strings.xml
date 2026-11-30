@@ -64,4 +64,6 @@
     <string name="flower_analog_clock_widget_description">8-petal flower analog clock with minimalist tick dots and rounded hands</string>
     <string name="squircle_clock_widget_name">Material You Squircle Clock</string>
     <string name="squircle_clock_widget_description">Expressive squircle digital clock with oversized stacked hours, minutes, and date pill</string>
+    <string name="week_calendar_widget_name">Material You Week Calendar</string>
+    <string name="week_calendar_widget_description">4x1 / 4x2 weekly calendar strip with month header, week number, and highlighted today</string>
 </resources>

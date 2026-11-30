@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/week_calendar_widget_description"
+    android:initialLayout="@layout/widget_preview_week_calendar"
+    android:previewLayout="@layout/widget_preview_week_calendar"
+    android:maxResizeHeight="@dimen/clock_battery_pill_max_resize_height"
+    android:maxResizeWidth="@dimen/music_widget_max_resize_width"
+    android:minHeight="@dimen/music_pill_widget_min_height"
+    android:minResizeHeight="@dimen/music_pill_widget_min_resize_height"
+    android:minResizeWidth="@dimen/music_widget_min_width"
+    android:minWidth="@dimen/music_widget_min_width"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen|keyguard" />

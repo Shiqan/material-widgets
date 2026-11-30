@@ -98,6 +98,7 @@ import dev.shiqan.materialwidgets.widget.calendar.CalendarCardAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.CircleClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DateClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.calendar.WeekCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
@@ -761,6 +762,13 @@ private val TOP_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.CalendarMonth,
         colorRole = GalleryColorRole.SECONDARY,
         receiverClass = CalendarCardAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.week_calendar_widget_name,
+        subtitle = "Week Calendar Strip (4x1 & 4x2) • 7-Day Row, Week Number & Today Pill",
+        icon = Icons.Rounded.CalendarMonth,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = WeekCalendarAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.date_clock_pill_widget_name,
