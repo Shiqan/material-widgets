@@ -64,6 +64,8 @@ import dev.shiqan.materialwidgets.widget.toggles.FlashlightToggleAppWidget
 import dev.shiqan.materialwidgets.widget.toggles.FlashlightToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.MuteToggleAppWidget
 import dev.shiqan.materialwidgets.widget.toggles.MuteToggleAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.toggles.QuickBentoAppWidget
+import dev.shiqan.materialwidgets.widget.toggles.QuickBentoAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.RingToggleAppWidget
 import dev.shiqan.materialwidgets.widget.toggles.RingToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.RingerToggleAppWidget
@@ -133,6 +135,7 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(MuteToggleAppWidgetReceiver::class.java, DpSize(76.dp, 76.dp)) { MuteToggleAppWidget() },
         WidgetPreviewSpec(VibrateToggleAppWidgetReceiver::class.java, DpSize(76.dp, 76.dp)) { VibrateToggleAppWidget() },
         WidgetPreviewSpec(RingToggleAppWidgetReceiver::class.java, DpSize(76.dp, 76.dp)) { RingToggleAppWidget() },
+        WidgetPreviewSpec(QuickBentoAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { QuickBentoAppWidget() },
     )
 
     private val specsByReceiver: Map<Class<out GlanceAppWidgetReceiver>, WidgetPreviewSpec> =

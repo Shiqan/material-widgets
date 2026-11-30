@@ -506,6 +506,18 @@
                 android:resource="@xml/battery_ring_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".widget.toggles.QuickBentoAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/quick_bento_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_bento_widget_info" />
+        </receiver>
+
         <service
             android:name=".widget.music.MediaSessionListenerService"
             android:exported="true"

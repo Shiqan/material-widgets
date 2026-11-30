@@ -74,4 +74,6 @@
     <string name="vinyl_music_widget_description">Circular vinyl album art music player with floating transport controls</string>
     <string name="battery_ring_widget_name">Material You Battery Ring</string>
     <string name="battery_ring_widget_description">Circular progress ring battery gauge with charging status and power source</string>
+    <string name="quick_bento_widget_name">Quick Settings Bento</string>
+    <string name="quick_bento_widget_description">2x2 Material You bento grid for Wi-Fi, Bluetooth, Flashlight, and Ringer Mode</string>
 </resources>

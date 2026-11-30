@@ -7,15 +7,22 @@ import dev.shiqan.materialwidgets.widget.calendar.CalendarCardAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.CircleClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DateClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.calendar.MonthCalendarAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.calendar.WeekCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.FlowerAnalogClockAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.SquircleClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.WorldClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.system.BatteryRingAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.StoragePillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.StorageRamAppWidgetReceiver
@@ -23,12 +30,14 @@ import dev.shiqan.materialwidgets.widget.toggles.BluetoothToggleAppWidgetReceive
 import dev.shiqan.materialwidgets.widget.toggles.DataToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.FlashlightToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.MuteToggleAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.toggles.QuickBentoAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.RingToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.RingerToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.RotateToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.VibrateToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.WifiToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.weather.WeatherForecastAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherTiltedPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.weather.WeatherTiltedPillReverseAppWidgetReceiver
@@ -45,11 +54,17 @@ class WidgetPreviewRegistryTest {
         ClockBatteryPillAppWidgetReceiver::class.java,
         VerticalClockPillAppWidgetReceiver::class.java,
         AnalogClockAppWidgetReceiver::class.java,
+        FlowerAnalogClockAppWidgetReceiver::class.java,
+        SquircleClockAppWidgetReceiver::class.java,
+        WorldClockPillAppWidgetReceiver::class.java,
         CalendarCardAppWidgetReceiver::class.java,
+        WeekCalendarAppWidgetReceiver::class.java,
+        MonthCalendarAppWidgetReceiver::class.java,
         DateClockPillAppWidgetReceiver::class.java,
         DatePillAppWidgetReceiver::class.java,
         CircleClockAppWidgetReceiver::class.java,
         WeatherAppWidgetReceiver::class.java,
+        WeatherForecastAppWidgetReceiver::class.java,
         WeatherPillAppWidgetReceiver::class.java,
         WeatherTiltedPillAppWidgetReceiver::class.java,
         WeatherTiltedPillReverseAppWidgetReceiver::class.java,
@@ -57,7 +72,9 @@ class WidgetPreviewRegistryTest {
         MusicPillAppWidgetReceiver::class.java,
         MusicMinimalPillAppWidgetReceiver::class.java,
         MusicMinimalPillReverseAppWidgetReceiver::class.java,
+        VinylMusicAppWidgetReceiver::class.java,
         BatteryAppWidgetReceiver::class.java,
+        BatteryRingAppWidgetReceiver::class.java,
         StorageRamAppWidgetReceiver::class.java,
         StoragePillAppWidgetReceiver::class.java,
         RamPillAppWidgetReceiver::class.java,
@@ -70,6 +87,7 @@ class WidgetPreviewRegistryTest {
         MuteToggleAppWidgetReceiver::class.java,
         VibrateToggleAppWidgetReceiver::class.java,
         RingToggleAppWidgetReceiver::class.java,
+        QuickBentoAppWidgetReceiver::class.java,
     )
 
     @Test

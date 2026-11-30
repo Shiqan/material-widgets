@@ -122,6 +122,7 @@ import dev.shiqan.materialwidgets.widget.toggles.BluetoothToggleAppWidgetReceive
 import dev.shiqan.materialwidgets.widget.toggles.DataToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.FlashlightToggleAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.MuteToggleAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.toggles.QuickBentoAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.toggles.QuickButtonStyle
 import dev.shiqan.materialwidgets.widget.toggles.QuickToggleStyleRepository
 import dev.shiqan.materialwidgets.widget.toggles.QuickToggleType
@@ -909,6 +910,13 @@ private val SYSTEM_AND_MUSIC_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.Memory,
         colorRole = GalleryColorRole.SECONDARY,
         receiverClass = RamPillAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.quick_bento_widget_name,
+        subtitle = "2x2 Quick Settings Bento • Wi-Fi, Bluetooth, Flashlight & Ringer Grid",
+        icon = Icons.Rounded.Wifi,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = QuickBentoAppWidgetReceiver::class.java,
     ),
 )
 

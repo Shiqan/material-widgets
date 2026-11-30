@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_card_28"
+    android:backgroundTint="@color/widget_preview_secondary_container"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_card_20"
+            android:backgroundTint="@color/widget_preview_primary_container"
+            android:padding="16dp"
+            android:src="@drawable/ic_toggle_wifi"
+            android:tint="@color/widget_preview_on_primary_container" />
+
+        <Space
+            android:layout_width="8dp"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_card_20"
+            android:backgroundTint="@color/widget_preview_primary_container"
+            android:padding="16dp"
+            android:src="@drawable/ic_toggle_bluetooth"
+            android:tint="@color/widget_preview_on_primary_container" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_card_20"
+            android:backgroundTint="@color/widget_preview_surface_variant"
+            android:padding="16dp"
+            android:src="@drawable/ic_toggle_flashlight"
+            android:tint="@color/widget_preview_on_secondary_container" />
+
+        <Space
+            android:layout_width="8dp"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_card_20"
+            android:backgroundTint="@color/widget_preview_tertiary_container"
+            android:padding="16dp"
+            android:src="@drawable/ic_toggle_ringer_normal"
+            android:tint="@color/widget_preview_on_tertiary_container" />
+    </LinearLayout>
+</LinearLayout>
