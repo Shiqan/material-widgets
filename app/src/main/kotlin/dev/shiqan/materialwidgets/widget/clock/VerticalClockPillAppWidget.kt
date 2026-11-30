@@ -119,7 +119,7 @@ fun VerticalClockPillWidgetContent(
     val topPadding = (containerSize * 0.15f).coerceIn(14.dp, 32.dp)
     val bottomPadding = (containerSize * 0.11f).coerceIn(10.dp, 24.dp)
 
-    val timeSp = (containerSize.value * 0.29f).coerceIn(32f, 64f)
+    val timeSp = (containerSize.value * 0.34f).coerceIn(36f, 72f)
     val weekdaySp = (containerSize.value * 0.082f).coerceIn(11f, 18f)
     val dateSp = (containerSize.value * 0.095f).coerceIn(13f, 21f)
 

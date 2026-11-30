@@ -9,5 +9,5 @@
     android:includeFontPadding="false"
     android:singleLine="true"
     android:textColor="@color/widget_preview_on_secondary_container"
-    android:textSize="46sp"
+    android:textSize="54sp"
     android:textStyle="bold" />
