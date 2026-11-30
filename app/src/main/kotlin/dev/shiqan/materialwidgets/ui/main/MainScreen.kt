@@ -102,6 +102,7 @@ import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.WorldClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MediaSessionControllerHelper
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
@@ -730,6 +731,13 @@ private val TOP_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.Schedule,
         colorRole = GalleryColorRole.PRIMARY,
         receiverClass = AnalogClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.world_clock_pill_widget_name,
+        subtitle = "Dual Timezone Pills (4x1 & 4x2) • Local Time & Tap-to-Cycle World City",
+        icon = Icons.Rounded.Schedule,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = WorldClockPillAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.calendar_card_widget_name,

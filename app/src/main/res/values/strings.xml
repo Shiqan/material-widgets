@@ -58,4 +58,6 @@
     <string name="storage_pill_widget_description">2x1 rounded storage gauge with flush-right capacity pill</string>
     <string name="ram_pill_widget_name">Material You RAM Pill</string>
     <string name="ram_pill_widget_description">2x1 rounded memory gauge with flush-left RAM usage pill</string>
+    <string name="world_clock_pill_widget_name">Material You World Clock Pill</string>
+    <string name="world_clock_pill_widget_description">Dual timezone stadium pills showing local time and a second world city</string>
 </resources>

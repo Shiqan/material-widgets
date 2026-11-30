@@ -26,6 +26,8 @@ import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidget
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidget
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.WorldClockPillAppWidget
+import dev.shiqan.materialwidgets.widget.clock.WorldClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidget
@@ -84,6 +86,7 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(ClockBatteryPillAppWidgetReceiver::class.java, DpSize(240.dp, 140.dp)) { ClockBatteryPillAppWidget() },
         WidgetPreviewSpec(VerticalClockPillAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { VerticalClockPillAppWidget() },
         WidgetPreviewSpec(AnalogClockAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { AnalogClockAppWidget() },
+        WidgetPreviewSpec(WorldClockPillAppWidgetReceiver::class.java, DpSize(320.dp, 88.dp)) { WorldClockPillAppWidget() },
         WidgetPreviewSpec(CalendarCardAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { CalendarCardAppWidget() },
         WidgetPreviewSpec(DateClockPillAppWidgetReceiver::class.java, DpSize(320.dp, 76.dp)) { DateClockPillAppWidget() },
         WidgetPreviewSpec(DatePillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { DatePillAppWidget() },
