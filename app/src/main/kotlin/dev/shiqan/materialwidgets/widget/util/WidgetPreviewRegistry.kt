@@ -18,6 +18,8 @@ import dev.shiqan.materialwidgets.widget.calendar.DateClockPillAppWidget
 import dev.shiqan.materialwidgets.widget.calendar.DateClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidget
 import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.calendar.MonthCalendarAppWidget
+import dev.shiqan.materialwidgets.widget.calendar.MonthCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.WeekCalendarAppWidget
 import dev.shiqan.materialwidgets.widget.calendar.WeekCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidget
@@ -97,6 +99,7 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(WorldClockPillAppWidgetReceiver::class.java, DpSize(320.dp, 88.dp)) { WorldClockPillAppWidget() },
         WidgetPreviewSpec(CalendarCardAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { CalendarCardAppWidget() },
         WidgetPreviewSpec(WeekCalendarAppWidgetReceiver::class.java, DpSize(320.dp, 120.dp)) { WeekCalendarAppWidget() },
+        WidgetPreviewSpec(MonthCalendarAppWidgetReceiver::class.java, DpSize(320.dp, 240.dp)) { MonthCalendarAppWidget() },
         WidgetPreviewSpec(DateClockPillAppWidgetReceiver::class.java, DpSize(320.dp, 76.dp)) { DateClockPillAppWidget() },
         WidgetPreviewSpec(DatePillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { DatePillAppWidget() },
         WidgetPreviewSpec(CircleClockAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { CircleClockAppWidget() },

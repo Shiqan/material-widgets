@@ -458,6 +458,18 @@
                 android:resource="@xml/week_calendar_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".widget.calendar.MonthCalendarAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/month_calendar_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/month_calendar_widget_info" />
+        </receiver>
+
         <service
             android:name=".widget.music.MediaSessionListenerService"
             android:exported="true"

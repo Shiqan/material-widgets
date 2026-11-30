@@ -98,6 +98,7 @@ import dev.shiqan.materialwidgets.widget.calendar.CalendarCardAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.CircleClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DateClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.calendar.MonthCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.calendar.WeekCalendarAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
@@ -769,6 +770,13 @@ private val TOP_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.CalendarMonth,
         colorRole = GalleryColorRole.SECONDARY,
         receiverClass = WeekCalendarAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.month_calendar_widget_name,
+        subtitle = "Month Calendar Grid (4x3 & 4x4) • Full Month View & Highlighted Today",
+        icon = Icons.Rounded.CalendarMonth,
+        colorRole = GalleryColorRole.SECONDARY,
+        receiverClass = MonthCalendarAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.date_clock_pill_widget_name,
