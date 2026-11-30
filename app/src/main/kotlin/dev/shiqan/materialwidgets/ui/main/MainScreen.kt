@@ -101,6 +101,8 @@ import dev.shiqan.materialwidgets.widget.calendar.DatePillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.AnalogClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.ClockBatteryPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.FlowerAnalogClockAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.clock.SquircleClockAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.VerticalClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.clock.WorldClockPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MediaSessionControllerHelper
@@ -731,6 +733,20 @@ private val TOP_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.Schedule,
         colorRole = GalleryColorRole.PRIMARY,
         receiverClass = AnalogClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.flower_analog_clock_widget_name,
+        subtitle = "8-Petal Flower Analog Clock (2x2) • Minimalist Dial & Rounded Hands",
+        icon = Icons.Rounded.Schedule,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = FlowerAnalogClockAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.squircle_clock_widget_name,
+        subtitle = "Squircle Digital Clock (2x2) • Oversized Stacked Time & Date Pill",
+        icon = Icons.Rounded.AccessTime,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = SquircleClockAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.world_clock_pill_widget_name,

@@ -60,4 +60,8 @@
     <string name="ram_pill_widget_description">2x1 rounded memory gauge with flush-left RAM usage pill</string>
     <string name="world_clock_pill_widget_name">Material You World Clock Pill</string>
     <string name="world_clock_pill_widget_description">Dual timezone stadium pills showing local time and a second world city</string>
+    <string name="flower_analog_clock_widget_name">Material You Flower Analog Clock</string>
+    <string name="flower_analog_clock_widget_description">8-petal flower analog clock with minimalist tick dots and rounded hands</string>
+    <string name="squircle_clock_widget_name">Material You Squircle Clock</string>
+    <string name="squircle_clock_widget_description">Expressive squircle digital clock with oversized stacked hours, minutes, and date pill</string>
 </resources>

@@ -422,6 +422,30 @@
                 android:resource="@xml/world_clock_pill_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".widget.clock.FlowerAnalogClockAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/flower_analog_clock_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/flower_analog_clock_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.clock.SquircleClockAppWidgetReceiver"
+            android:exported="true"
+            android:label="@string/squircle_clock_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/squircle_clock_widget_info" />
+        </receiver>
+
         <service
             android:name=".widget.music.MediaSessionListenerService"
             android:exported="true"
