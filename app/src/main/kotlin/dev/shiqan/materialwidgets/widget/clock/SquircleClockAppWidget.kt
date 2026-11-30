@@ -137,22 +137,20 @@ fun SquircleClockWidgetContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (packageName != null) {
-                val hourViews = RemoteViews(packageName, R.layout.widget_date_clock_pill_hour).apply {
-                    setCharSequence(R.id.widget_text_clock_hour, "setFormat12Hour", hourPattern)
-                    setCharSequence(R.id.widget_text_clock_hour, "setFormat24Hour", hourPattern)
-                    setTextViewTextSize(R.id.widget_text_clock_hour, TypedValue.COMPLEX_UNIT_SP, 44f)
+                val timeViews = RemoteViews(packageName, R.layout.widget_squircle_clock_time).apply {
+                    setCharSequence(R.id.widget_squircle_clock_hour, "setFormat12Hour", hourPattern)
+                    setCharSequence(R.id.widget_squircle_clock_hour, "setFormat24Hour", hourPattern)
                 }
-                val minuteViews = RemoteViews(packageName, R.layout.widget_date_clock_pill_minute).apply {
-                    setTextViewTextSize(R.id.widget_text_clock_minute, TypedValue.COMPLEX_UNIT_SP, 44f)
-                }
-                AndroidRemoteViews(remoteViews = hourViews)
-                AndroidRemoteViews(remoteViews = minuteViews)
+                AndroidRemoteViews(
+                    remoteViews = timeViews,
+                    modifier = GlanceModifier.fillMaxWidth(),
+                )
             } else {
                 Text(
                     text = hourText,
                     style = TextStyle(
                         color = GlanceTheme.colors.onPrimaryContainer,
-                        fontSize = 44.sp,
+                        fontSize = 40.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     maxLines = 1,
@@ -161,7 +159,7 @@ fun SquircleClockWidgetContent(
                     text = minuteText,
                     style = TextStyle(
                         color = GlanceTheme.colors.primary,
-                        fontSize = 44.sp,
+                        fontSize = 40.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     maxLines = 1,
