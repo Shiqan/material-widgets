@@ -19,18 +19,18 @@ A modern, native Android widget pack built with **Kotlin**, **Jetpack Compose**,
   - Provides a full Material 3 Light/Dark fallback palette (`ColorProviders`) for Android 8.0–11 (API 26–30).
   - Automatically responds to system light/dark mode toggles without manual reconfiguration.
 - **Clock & Calendar Widgets**
-  - Expressive scalloped / 4-sided cookie, circle, analog, and pill layout variations (`ClockAppWidget`, `AnalogClockAppWidget`, `CircleClockAppWidget`, `CalendarCardAppWidget`, `DatePillAppWidget`, `DateClockPillAppWidget`, `ClockBatteryPillAppWidget`, `VerticalClockPillAppWidget`).
-  - Responsive sizing (`SizeMode.Exact`) from compact `2x1` pills to `2x2` scalloped cookies and `4x2` dual-pane date + time cards.
+  - Expressive scalloped / 4-sided cookie, 8-petal flower, squircle, circle, analog, dual-timezone world clock, and pill layout variations (`ClockAppWidget`, `AnalogClockAppWidget`, `FlowerAnalogClockAppWidget`, `SquircleClockAppWidget`, `WorldClockPillAppWidget`, `CircleClockAppWidget`, `CalendarCardAppWidget`, `WeekCalendarAppWidget`, `MonthCalendarAppWidget`, `DatePillAppWidget`, `DateClockPillAppWidget`, `ClockBatteryPillAppWidget`, `VerticalClockPillAppWidget`).
+  - Responsive sizing (`SizeMode.Exact`) from compact `2x1` pills to `2x2` scalloped cookies, `4x1` week strips, and `4x3`+ monthly calendar grids.
   - Tap to launch the system Clock / Alarm or Calendar app.
 - **Material You Weather Widgets**
-  - Current temperature, condition icon, location, high/low range, and interactive refresh/condition cycling (`WeatherAppWidget`, `WeatherPillAppWidget`, `WeatherTiltedPillAppWidget`, `WeatherTiltedPillReverseAppWidget`).
-  - Adapts across `2x2` (compact summary) and `4x2`+ (hourly / multi-metric pills for humidity, wind, UV, and forecast).
+  - Current temperature, condition icon, location, high/low range, sunrise/sunset, 4-day outlook, and interactive refresh/condition cycling (`WeatherAppWidget`, `WeatherForecastAppWidget`, `WeatherPillAppWidget`, `WeatherTiltedPillAppWidget`, `WeatherTiltedPillReverseAppWidget`).
+  - Adapts across `2x2` (compact summary) and `4x2`+ (hourly / multi-day forecast & multi-metric pills for humidity, wind, UV, and sunrise/sunset).
 - **Material You Music / Media Widgets**
-  - Expressive album art header with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by `MediaSessionListenerService`, Glance `ActionCallback`, and `DataStore` (`MusicAppWidget`, `MusicPillAppWidget`, `MusicMinimalPillAppWidget`, `MusicMinimalPillReverseAppWidget`).
+  - Expressive album art header (and circular vinyl disc) with Material You tinted controls, track title, artist, progress indicator, and interactive Play/Pause, Next, Previous, and Favorite actions powered by `MediaSessionListenerService`, Glance `ActionCallback`, and `DataStore` (`MusicAppWidget`, `MusicPillAppWidget`, `MusicMinimalPillAppWidget`, `MusicMinimalPillReverseAppWidget`, `VinylMusicAppWidget`).
 - **Battery & System Widgets**
-  - Live battery status, storage, and RAM usage cards and pills (`BatteryAppWidget`, `StorageRamAppWidget`, `StoragePillAppWidget`, `RamPillAppWidget`).
+  - Live battery status, circular progress ring gauge, storage, and RAM usage cards and pills (`BatteryAppWidget`, `BatteryRingAppWidget`, `StorageRamAppWidget`, `StoragePillAppWidget`, `RamPillAppWidget`).
 - **Quick Buttons / Toggles**
-  - One-tap home screen controls for **Wi-Fi**, **Mobile Data**, **Flashlight**, **Auto-Rotate**, **Bluetooth**, and **Ringer Mode** (**Ring**, **Vibrate**, **Mute**) via `QuickToggleAppWidgets` and `QuickSettingsTrampolineActivity`.
+  - One-tap home screen controls for **Wi-Fi**, **Mobile Data**, **Flashlight**, **Auto-Rotate**, **Bluetooth**, and **Ringer Mode** (**Ring**, **Vibrate**, **Mute**), plus a `2x2` **Quick Settings Bento** grid (`QuickToggleAppWidgets`, `QuickBentoAppWidget`, and `QuickSettingsTrampolineActivity`).
 
 ---
 
@@ -46,8 +46,13 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 | :--- | :---: | :---: |
 | **Clock** | <img src=".github/screenshots/clock.png" alt="Clock (Light)" width="150" /> | <img src=".github/screenshots/clock-dark.png" alt="Clock (Dark)" width="150" /> |
 | **Analog Clock** | <img src=".github/screenshots/analog-clock.png" alt="Analog Clock (Light)" width="150" /> | <img src=".github/screenshots/analog-clock-dark.png" alt="Analog Clock (Dark)" width="150" /> |
+| **Flower Analog Clock** | <img src=".github/screenshots/flower-analog-clock.png" alt="Flower Analog Clock (Light)" width="150" /> | <img src=".github/screenshots/flower-analog-clock-dark.png" alt="Flower Analog Clock (Dark)" width="150" /> |
+| **Squircle Clock** | <img src=".github/screenshots/squircle-clock.png" alt="Squircle Clock (Light)" width="150" /> | <img src=".github/screenshots/squircle-clock-dark.png" alt="Squircle Clock (Dark)" width="150" /> |
+| **World Clock Pill** | <img src=".github/screenshots/world-clock-pill.png" alt="World Clock Pill (Light)" width="280" /> | <img src=".github/screenshots/world-clock-pill-dark.png" alt="World Clock Pill (Dark)" width="280" /> |
 | **Circle Clock** | <img src=".github/screenshots/circle-clock.png" alt="Circle Clock (Light)" width="150" /> | <img src=".github/screenshots/circle-clock-dark.png" alt="Circle Clock (Dark)" width="150" /> |
 | **Date Card** | <img src=".github/screenshots/calendar-card.png" alt="Date Card (Light)" width="150" /> | <img src=".github/screenshots/calendar-card-dark.png" alt="Date Card (Dark)" width="150" /> |
+| **Week Calendar** | <img src=".github/screenshots/week-calendar.png" alt="Week Calendar (Light)" width="280" /> | <img src=".github/screenshots/week-calendar-dark.png" alt="Week Calendar (Dark)" width="280" /> |
+| **Month Calendar** | <img src=".github/screenshots/month-calendar.png" alt="Month Calendar (Light)" width="280" /> | <img src=".github/screenshots/month-calendar-dark.png" alt="Month Calendar (Dark)" width="280" /> |
 | **Clock & Battery Pill** | <img src=".github/screenshots/clock-battery-pill.png" alt="Clock and Battery Pill (Light)" width="210" /> | <img src=".github/screenshots/clock-battery-pill-dark.png" alt="Clock and Battery Pill (Dark)" width="210" /> |
 | **Date Pill** | <img src=".github/screenshots/date-pill.png" alt="Date Pill (Light)" width="180" /> | <img src=".github/screenshots/date-pill-dark.png" alt="Date Pill (Dark)" width="180" /> |
 | **Date & Clock Pill** | <img src=".github/screenshots/date-clock-pill.png" alt="Date and Clock Pill (Light)" width="280" /> | <img src=".github/screenshots/date-clock-pill-dark.png" alt="Date and Clock Pill (Dark)" width="280" /> |
@@ -57,6 +62,7 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 | Widget | Light | Dark |
 | :--- | :---: | :---: |
 | **Weather** | <img src=".github/screenshots/weather.png" alt="Weather (Light)" width="150" /> | <img src=".github/screenshots/weather-dark.png" alt="Weather (Dark)" width="150" /> |
+| **Weather Forecast** | <img src=".github/screenshots/weather-forecast.png" alt="Weather Forecast (Light)" width="280" /> | <img src=".github/screenshots/weather-forecast-dark.png" alt="Weather Forecast (Dark)" width="280" /> |
 | **Tilted Weather Pill** | <img src=".github/screenshots/weather-tilted-pill.png" alt="Tilted Weather Pill (Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-dark.png" alt="Tilted Weather Pill (Dark)" width="150" /> |
 | **Tilted Weather Pill (Reverse)** | <img src=".github/screenshots/weather-tilted-pill-reverse.png" alt="Tilted Weather Pill (Reverse, Light)" width="150" /> | <img src=".github/screenshots/weather-tilted-pill-reverse-dark.png" alt="Tilted Weather Pill (Reverse, Dark)" width="150" /> |
 | **Weather Pill** | <img src=".github/screenshots/weather-pill.png" alt="Weather Pill (Light)" width="240" /> | <img src=".github/screenshots/weather-pill-dark.png" alt="Weather Pill (Dark)" width="240" /> |
@@ -68,11 +74,13 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 | **Music Pill** | <img src=".github/screenshots/music-pill.png" alt="Music Pill (Light)" width="300" /> | <img src=".github/screenshots/music-pill-dark.png" alt="Music Pill (Dark)" width="300" /> |
 | **Minimal Music Pill** | <img src=".github/screenshots/music-minimal-pill.png" alt="Minimal Music Pill (Light)" width="175" /> | <img src=".github/screenshots/music-minimal-pill-dark.png" alt="Minimal Music Pill (Dark)" width="175" /> |
 | **Minimal Music Pill (Reverse)** | <img src=".github/screenshots/music-minimal-pill-reverse.png" alt="Minimal Music Pill (Reverse, Light)" width="175" /> | <img src=".github/screenshots/music-minimal-pill-reverse-dark.png" alt="Minimal Music Pill (Reverse, Dark)" width="175" /> |
+| **Vinyl Music** | <img src=".github/screenshots/vinyl-music.png" alt="Vinyl Music (Light)" width="150" /> | <img src=".github/screenshots/vinyl-music-dark.png" alt="Vinyl Music (Dark)" width="150" /> |
 
 ### Battery & System
 | Widget | Light | Dark |
 | :--- | :---: | :---: |
 | **Battery & Power** | <img src=".github/screenshots/battery.png" alt="Battery and Power (Light)" width="150" /> | <img src=".github/screenshots/battery-dark.png" alt="Battery and Power (Dark)" width="150" /> |
+| **Battery Ring** | <img src=".github/screenshots/battery-ring.png" alt="Battery Ring (Light)" width="150" /> | <img src=".github/screenshots/battery-ring-dark.png" alt="Battery Ring (Dark)" width="150" /> |
 | **Storage & RAM** | <img src=".github/screenshots/storage-ram.png" alt="Storage and RAM (Light)" width="150" /> | <img src=".github/screenshots/storage-ram-dark.png" alt="Storage and RAM (Dark)" width="150" /> |
 | **Storage Pill** | <img src=".github/screenshots/storage-pill.png" alt="Storage Pill (Light)" width="175" /> | <img src=".github/screenshots/storage-pill-dark.png" alt="Storage Pill (Dark)" width="175" /> |
 | **RAM Pill** | <img src=".github/screenshots/ram-pill.png" alt="RAM Pill (Light)" width="175" /> | <img src=".github/screenshots/ram-pill-dark.png" alt="RAM Pill (Dark)" width="175" /> |
@@ -95,6 +103,7 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 | **Mute** | <img src=".github/screenshots/mute-toggle.png" alt="Quick Button: Mute (Light)" width="76" /> | <img src=".github/screenshots/mute-toggle-dark.png" alt="Quick Button: Mute (Dark)" width="76" /> |
 | **Vibrate** | <img src=".github/screenshots/vibrate-toggle.png" alt="Quick Button: Vibrate (Light)" width="76" /> | <img src=".github/screenshots/vibrate-toggle-dark.png" alt="Quick Button: Vibrate (Dark)" width="76" /> |
 | **Ring** | <img src=".github/screenshots/ring-toggle.png" alt="Quick Button: Ring (Light)" width="76" /> | <img src=".github/screenshots/ring-toggle-dark.png" alt="Quick Button: Ring (Dark)" width="76" /> |
+| **Quick Settings Bento** | <img src=".github/screenshots/quick-bento.png" alt="Quick Settings Bento (Light)" width="150" /> | <img src=".github/screenshots/quick-bento-dark.png" alt="Quick Settings Bento (Dark)" width="150" /> |
 
 ---
 

@@ -26,6 +26,7 @@ import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.util.WidgetPreviewRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -64,6 +65,7 @@ class WidgetScreenshotCaptureTest {
             }
 
             val customPrefs = when (spec.receiverClass) {
+                VinylMusicAppWidgetReceiver::class.java,
                 MusicMinimalPillReverseAppWidgetReceiver::class.java,
                 MusicMinimalPillAppWidgetReceiver::class.java,
                 MusicPillAppWidgetReceiver::class.java,
