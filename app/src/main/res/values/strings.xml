@@ -72,4 +72,6 @@
     <string name="weather_forecast_widget_description">4x2 multi-day weather forecast card with sunrise/sunset and 4-day outlook</string>
     <string name="vinyl_music_widget_name">Material You Vinyl Music</string>
     <string name="vinyl_music_widget_description">Circular vinyl album art music player with floating transport controls</string>
+    <string name="battery_ring_widget_name">Material You Battery Ring</string>
+    <string name="battery_ring_widget_description">Circular progress ring battery gauge with charging status and power source</string>
 </resources>

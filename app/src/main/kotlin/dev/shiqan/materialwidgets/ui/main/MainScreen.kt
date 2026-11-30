@@ -114,6 +114,7 @@ import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetR
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.system.BatteryRingAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.StoragePillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.StorageRamAppWidgetReceiver
@@ -880,6 +881,13 @@ private val SYSTEM_AND_MUSIC_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.BatteryChargingFull,
         colorRole = GalleryColorRole.PRIMARY,
         receiverClass = BatteryAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.battery_ring_widget_name,
+        subtitle = "Circular Battery Ring (2x2 & 4x1) • Progress Arc, Charging Icon & Source",
+        icon = Icons.Rounded.BatteryChargingFull,
+        colorRole = GalleryColorRole.PRIMARY,
+        receiverClass = BatteryRingAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.storage_ram_widget_name,
