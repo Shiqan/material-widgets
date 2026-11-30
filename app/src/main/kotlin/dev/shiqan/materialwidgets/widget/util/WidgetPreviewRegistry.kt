@@ -44,6 +44,8 @@ import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidget
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidget
+import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidget
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidget
@@ -114,6 +116,7 @@ object WidgetPreviewRegistry {
         WidgetPreviewSpec(MusicPillAppWidgetReceiver::class.java, DpSize(320.dp, 64.dp)) { MusicPillAppWidget() },
         WidgetPreviewSpec(MusicMinimalPillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { MusicMinimalPillAppWidget() },
         WidgetPreviewSpec(MusicMinimalPillReverseAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { MusicMinimalPillReverseAppWidget() },
+        WidgetPreviewSpec(VinylMusicAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { VinylMusicAppWidget() },
         WidgetPreviewSpec(BatteryAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { BatteryAppWidget() },
         WidgetPreviewSpec(StorageRamAppWidgetReceiver::class.java, DpSize(160.dp, 160.dp)) { StorageRamAppWidget() },
         WidgetPreviewSpec(StoragePillAppWidgetReceiver::class.java, DpSize(190.dp, 76.dp)) { StoragePillAppWidget() },

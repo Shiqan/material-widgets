@@ -112,6 +112,7 @@ import dev.shiqan.materialwidgets.widget.music.MusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicMinimalPillReverseAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.music.MusicPillAppWidgetReceiver
+import dev.shiqan.materialwidgets.widget.music.VinylMusicAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.BatteryAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.RamPillAppWidgetReceiver
 import dev.shiqan.materialwidgets.widget.system.StoragePillAppWidgetReceiver
@@ -865,6 +866,13 @@ private val SYSTEM_AND_MUSIC_GALLERY_WIDGETS = listOf(
         icon = Icons.Rounded.MusicNote,
         colorRole = GalleryColorRole.TERTIARY,
         receiverClass = MusicMinimalPillReverseAppWidgetReceiver::class.java,
+    ),
+    WidgetGalleryEntry(
+        titleRes = R.string.vinyl_music_widget_name,
+        subtitle = "Vinyl Music Player (2x2 & 4x2) • Circular Album Art & Transport Pill",
+        icon = Icons.Rounded.MusicNote,
+        colorRole = GalleryColorRole.TERTIARY,
+        receiverClass = VinylMusicAppWidgetReceiver::class.java,
     ),
     WidgetGalleryEntry(
         titleRes = R.string.battery_widget_name,

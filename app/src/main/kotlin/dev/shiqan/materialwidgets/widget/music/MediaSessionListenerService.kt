@@ -231,6 +231,7 @@ object MediaSessionControllerHelper {
             MusicPillAppWidget() to manager.getGlanceIds(MusicPillAppWidget::class.java),
             MusicMinimalPillAppWidget() to manager.getGlanceIds(MusicMinimalPillAppWidget::class.java),
             MusicMinimalPillReverseAppWidget() to manager.getGlanceIds(MusicMinimalPillReverseAppWidget::class.java),
+            VinylMusicAppWidget() to manager.getGlanceIds(VinylMusicAppWidget::class.java),
         )
         for ((widget, glanceIds) in musicWidgets) {
             for (glanceId in glanceIds) {
@@ -264,6 +265,7 @@ object MediaSessionControllerHelper {
             MusicPillAppWidget() to manager.getGlanceIds(MusicPillAppWidget::class.java),
             MusicMinimalPillAppWidget() to manager.getGlanceIds(MusicMinimalPillAppWidget::class.java),
             MusicMinimalPillReverseAppWidget() to manager.getGlanceIds(MusicMinimalPillReverseAppWidget::class.java),
+            VinylMusicAppWidget() to manager.getGlanceIds(VinylMusicAppWidget::class.java),
         )
         for ((widget, glanceIds) in musicWidgets) {
             for (glanceId in glanceIds) {

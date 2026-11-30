@@ -337,6 +337,7 @@ private suspend fun dispatchMusicTransportAction(
     MusicPillAppWidget().update(context, glanceId)
     MusicMinimalPillAppWidget().update(context, glanceId)
     MusicMinimalPillReverseAppWidget().update(context, glanceId)
+    VinylMusicAppWidget().update(context, glanceId)
 }
 
 class PlayPauseMusicAction : ActionCallback {
