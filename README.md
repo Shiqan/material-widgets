@@ -114,6 +114,22 @@ All screenshots below are rendered in [`.github/screenshots/`](.github/screensho
 3. **Ringer & DND toggles**: Grant **Do Not Disturb Access** (`ACCESS_NOTIFICATION_POLICY`) if prompted when switching between Ring, Vibrate, and Mute modes.
 4. **Weather updates**: Requires network access (`INTERNET` / `ACCESS_NETWORK_STATE`) to fetch live forecasts for your configured city.
 
+### Permissions Breakdown
+
+Material Widgets does **not** request Location, Advertising ID (`AD_ID`), Contacts, Storage, or any tracking permissions. Below is every permission present in the final release bundle, where it comes from, and why it is needed:
+
+| Permission | Source | Why it is needed |
+| :--- | :--- | :--- |
+| `android.permission.INTERNET` | App manifest | Fetches live weather forecasts over HTTPS from [Open-Meteo](https://open-meteo.com/) for your manually configured city. |
+| `android.permission.ACCESS_NETWORK_STATE` | App manifest | Checks whether the device has an active network connection before syncing weather data. |
+| `android.permission.ACCESS_WIFI_STATE` | App manifest | Reads the current Wi-Fi enabled state for the Wi-Fi quick toggle and Quick Settings Bento widgets. |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | App manifest (Optional) | Allows the Ringer Mode quick-toggle widgets to switch between Ring, Vibrate, and Silent/DND modes when tapped. |
+| `android.permission.FOREGROUND_SERVICE` | Jetpack WorkManager | Merged by `androidx.work:work-runtime-ktx` to support expedited/long-running background widget sync workers when required by the OS. |
+| `android.permission.RECEIVE_BOOT_COMPLETED` | Jetpack WorkManager | Merged by `androidx.work:work-runtime-ktx` so scheduled periodic widget updates (e.g., weather/Glance state) are rescheduled after a device reboot. |
+| `android.permission.WAKE_LOCK` | Jetpack WorkManager | Merged by `androidx.work:work-runtime-ktx` to keep the CPU awake briefly while a background `CoroutineWorker` finishes updating widget state. |
+| `dev.shiqan.materialwidgets.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | Auto-generated signature-level permission used by `androidx.core` on Android 13+ to keep internal dynamic broadcast receivers unexported from other apps. |
+| `com.android.vending.CHECK_LICENSE` | Google Play Store | Not declared in the app source; automatically injected by Google Play during store distribution for Play Integrity / license verification. |
+
 ---
 
 ## Tech Stack & Architecture
