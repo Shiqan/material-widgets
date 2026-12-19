@@ -14,6 +14,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -32,7 +33,7 @@ import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
-import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.calculateWidgetMemoryCapBytes
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
@@ -189,6 +190,7 @@ fun FlowerAnalogClockWidgetContent(
 ) {
     val size = LocalSize.current
     val flowerSize = size.width.coerceAtMost(size.height)
+    val clockIntent = clockAppIntent(LocalContext.current)
 
     Box(
         contentAlignment = Alignment.Center,
@@ -203,7 +205,7 @@ fun FlowerAnalogClockWidgetContent(
                     R.drawable.bg_flower_clock,
                     GlanceTheme.colors.tertiaryContainer,
                 )
-                .clickable(actionStartActivity(alarmClockIntent())),
+                .clickable(actionStartActivity(clockIntent)),
         ) {
             if (overlayBitmap != null) {
                 Image(

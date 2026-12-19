@@ -14,6 +14,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -52,7 +53,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
-import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
@@ -136,7 +137,7 @@ fun ClockWidgetContent(
     val fullDateText = now.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
     val zoneName = ZoneId.systemDefault().id.substringAfterLast('/').replace('_', ' ')
 
-    val alarmIntent = alarmClockIntent()
+    val clockIntent = clockAppIntent(LocalContext.current)
 
     when {
         // Compact 2x1 pill layout
@@ -147,7 +148,7 @@ fun ClockWidgetContent(
                     .appWidgetBackground()
                     .background(GlanceTheme.colors.secondaryContainer)
                     .cornerRadius(28.dp)
-                    .clickable(actionStartActivity(alarmIntent))
+                    .clickable(actionStartActivity(clockIntent))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -207,7 +208,7 @@ fun ClockWidgetContent(
                             R.drawable.bg_scalloped_cookie,
                             GlanceTheme.colors.primaryContainer,
                         )
-                        .clickable(actionStartActivity(alarmIntent)),
+                        .clickable(actionStartActivity(clockIntent)),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -314,7 +315,7 @@ fun ClockWidgetContent(
                             R.drawable.bg_scalloped_cookie,
                             GlanceTheme.colors.primaryContainer,
                         )
-                        .clickable(actionRunCallback<ToggleClockFormatAction>()),
+                        .clickable(actionStartActivity(clockIntent)),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.provider.Settings
 
 /**
@@ -24,6 +25,7 @@ class WidgetLaunchTrampolineActivity : Activity() {
         val preferredPackage = intent?.getStringExtra(EXTRA_PACKAGE_NAME)
 
         val candidates = when (target) {
+            TARGET_CLOCK -> clockAppIntents()
             TARGET_WEATHER -> weatherAppIntents()
             TARGET_MUSIC -> musicAppIntents(preferredPackage)
             TARGET_BATTERY -> batterySettingsIntents()
@@ -42,6 +44,18 @@ class WidgetLaunchTrampolineActivity : Activity() {
         }
 
         finish()
+    }
+
+    private fun clockAppIntents(): List<Intent> = buildList {
+        add(newTaskIntent(AlarmClock.ACTION_SHOW_ALARMS))
+        for (pkg in CLOCK_PACKAGES) {
+            packageManager.getLaunchIntentForPackage(pkg)?.let {
+                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                add(it)
+            }
+        }
+        add(newTaskIntent(AlarmClock.ACTION_SHOW_TIMERS))
+        add(newTaskIntent(AlarmClock.ACTION_SET_ALARM))
     }
 
     private fun weatherAppIntents(): List<Intent> = buildList {
@@ -105,10 +119,32 @@ class WidgetLaunchTrampolineActivity : Activity() {
         const val EXTRA_TARGET = "widget_launch_target"
         const val EXTRA_PACKAGE_NAME = "widget_launch_package"
 
+        const val TARGET_CLOCK = "clock"
         const val TARGET_WEATHER = "weather"
         const val TARGET_MUSIC = "music"
         const val TARGET_BATTERY = "battery"
         const val TARGET_NOTIFICATION_ACCESS = "notification_access"
+
+        internal val CLOCK_PACKAGES = listOf(
+            "com.google.android.deskclock",
+            "com.android.deskclock",
+            "com.sec.android.app.clockpackage",
+            "com.oneplus.deskclock",
+            "com.coloros.alarmclock",
+            "com.oplus.alarmclock",
+            "com.android.BBKClock",
+            "com.vivo.clock",
+            "com.huawei.deskclock",
+            "com.hihonor.deskclock",
+            "com.asus.deskclock",
+            "com.sonyericsson.organizer",
+            "com.htc.android.worldclock",
+            "com.lge.clock",
+            "com.lenovo.deskclock",
+            "cn.nubia.deskclock.preset",
+            "com.amdroidalarmclock.amdroid",
+            "com.urbandroid.sleep",
+        )
 
         private val WEATHER_PACKAGES = listOf(
             "com.google.android.apps.weather",

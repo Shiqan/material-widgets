@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
-import android.provider.AlarmClock
 import android.provider.CalendarContract
 import androidx.annotation.DrawableRes
 import androidx.glance.ColorFilter
@@ -34,9 +33,13 @@ fun calendarViewIntent(): Intent = Intent(Intent.ACTION_VIEW).apply {
 }
 
 /**
- * Builds an intent to open the system Alarms screen.
+ * Builds an intent to open the device's Clock app via [WidgetLaunchTrampolineActivity],
+ * falling back across standard AlarmClock actions and OEM-specific clock packages.
  */
-fun alarmClockIntent(): Intent = newTaskIntent(AlarmClock.ACTION_SHOW_ALARMS)
+fun clockAppIntent(context: Context): Intent = WidgetLaunchTrampolineActivity.createIntent(
+    context = context,
+    target = WidgetLaunchTrampolineActivity.TARGET_CLOCK,
+)
 
 /**
  * Builds an [Intent] with [Intent.FLAG_ACTIVITY_NEW_TASK] for [action].

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -18,7 +19,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -42,10 +42,10 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
-import dev.shiqan.materialwidgets.widget.clock.BaseToggleClockFormatAction
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidget
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
 import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.scallopedBackground
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
@@ -105,8 +105,6 @@ class DateClockPillAppWidget : GlanceAppWidget() {
         showWidgetErrorFallback(context, appWidgetId, "Date & clock pill error")
     }
 }
-
-class ToggleDateClockPillFormatAction : BaseToggleClockFormatAction(::DateClockPillAppWidget)
 
 @Composable
 fun DateClockPillWidgetContent(
@@ -169,10 +167,10 @@ fun DateClockPillWidgetContent(
 
         Spacer(modifier = GlanceModifier.width(10.dp))
 
-        // Right: Two contrasting scalloped clock badges (tap toggles 12/24h format)
+        // Right: Two contrasting scalloped clock badges (tap opens Clock)
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = GlanceModifier.clickable(actionRunCallback<ToggleDateClockPillFormatAction>()),
+            modifier = GlanceModifier.clickable(actionStartActivity(clockAppIntent(LocalContext.current))),
         ) {
             Box(
                 contentAlignment = Alignment.Center,

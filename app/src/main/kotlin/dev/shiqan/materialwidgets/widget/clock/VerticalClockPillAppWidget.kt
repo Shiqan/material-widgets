@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -19,7 +20,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -45,6 +45,7 @@ import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
 import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
@@ -103,8 +104,6 @@ class VerticalClockPillAppWidget : GlanceAppWidget() {
         showWidgetErrorFallback(context, appWidgetId, "Vertical clock pill error")
     }
 }
-
-class ToggleVerticalClockPillFormatAction : BaseToggleClockFormatAction(::VerticalClockPillAppWidget)
 
 @Composable
 fun VerticalClockPillWidgetContent(
@@ -195,7 +194,7 @@ fun VerticalClockPillWidgetContent(
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .clickable(actionRunCallback<ToggleVerticalClockPillFormatAction>()),
+                    .clickable(actionStartActivity(clockAppIntent(LocalContext.current))),
             ) {
                 if (packageName != null) {
                     val timeViews = RemoteViews(packageName, R.layout.widget_vertical_clock_pill_time).apply {

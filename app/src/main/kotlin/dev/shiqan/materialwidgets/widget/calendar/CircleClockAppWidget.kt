@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
@@ -17,7 +18,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -44,9 +44,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.widget.clock.ClockAppWidget
-import dev.shiqan.materialwidgets.widget.clock.ToggleClockFormatAction
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
-import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -111,7 +110,7 @@ fun CircleClockWidgetContent(
     val dayOfWeek = now.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()))
     val dateMonth = now.format(DateTimeFormatter.ofPattern("dd MMMM", Locale.getDefault()))
 
-    val alarmAction = actionStartActivity(alarmClockIntent())
+    val clockAction = actionStartActivity(clockAppIntent(LocalContext.current))
 
     Box(
         contentAlignment = Alignment.Center,
@@ -125,7 +124,7 @@ fun CircleClockWidgetContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleClockDatePill(text = dayOfWeek, onClick = alarmAction)
+            CircleClockDatePill(text = dayOfWeek, onClick = clockAction)
 
             Spacer(modifier = GlanceModifier.height(6.dp))
 
@@ -136,7 +135,7 @@ fun CircleClockWidgetContent(
                     .height(48.dp)
                     .background(GlanceTheme.colors.primaryContainer)
                     .cornerRadius(24.dp)
-                    .clickable(actionRunCallback<ToggleClockFormatAction>()),
+                    .clickable(clockAction),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -161,7 +160,7 @@ fun CircleClockWidgetContent(
 
             Spacer(modifier = GlanceModifier.height(6.dp))
 
-            CircleClockDatePill(text = dateMonth, onClick = alarmAction)
+            CircleClockDatePill(text = dateMonth, onClick = clockAction)
         }
     }
 }

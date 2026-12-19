@@ -48,7 +48,7 @@ import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.system.BatteryStatusReader
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
 import dev.shiqan.materialwidgets.widget.util.WidgetLaunchTrampolineActivity
-import dev.shiqan.materialwidgets.widget.util.alarmClockIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
@@ -150,7 +150,7 @@ fun ClockBatteryPillWidgetContent(
     val timePattern = if (use24Hour) "HH:mm" else "h:mm"
     val timeText = now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault()))
 
-    val alarmIntent = alarmClockIntent()
+    val clockIntent = clockAppIntent(LocalContext.current)
     val batteryIntent = WidgetLaunchTrampolineActivity.createIntent(
         context = LocalContext.current,
         target = WidgetLaunchTrampolineActivity.TARGET_BATTERY,
@@ -171,7 +171,7 @@ fun ClockBatteryPillWidgetContent(
             val dateViews = RemoteViews(packageName, R.layout.widget_clock_battery_pill_date)
             AndroidRemoteViews(
                 remoteViews = dateViews,
-                modifier = GlanceModifier.clickable(actionStartActivity(alarmIntent)),
+                modifier = GlanceModifier.clickable(actionStartActivity(clockIntent)),
             )
 
             Spacer(modifier = GlanceModifier.height(2.dp))
@@ -180,7 +180,10 @@ fun ClockBatteryPillWidgetContent(
                 setCharSequence(R.id.widget_text_clock, "setFormat12Hour", timePattern)
                 setCharSequence(R.id.widget_text_clock, "setFormat24Hour", timePattern)
             }
-            AndroidRemoteViews(remoteViews = timeViews)
+            AndroidRemoteViews(
+                remoteViews = timeViews,
+                modifier = GlanceModifier.clickable(actionStartActivity(clockIntent)),
+            )
         } else {
             Text(
                 text = dateText,
@@ -191,7 +194,7 @@ fun ClockBatteryPillWidgetContent(
                     textAlign = TextAlign.Center,
                 ),
                 maxLines = 1,
-                modifier = GlanceModifier.clickable(actionStartActivity(alarmIntent)),
+                modifier = GlanceModifier.clickable(actionStartActivity(clockIntent)),
             )
 
             Spacer(modifier = GlanceModifier.height(2.dp))
@@ -205,6 +208,7 @@ fun ClockBatteryPillWidgetContent(
                     textAlign = TextAlign.Center,
                 ),
                 maxLines = 1,
+                modifier = GlanceModifier.clickable(actionStartActivity(clockIntent)),
             )
         }
 

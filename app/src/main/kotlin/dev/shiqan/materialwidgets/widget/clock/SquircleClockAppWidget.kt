@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -19,7 +20,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -47,6 +47,7 @@ import androidx.glance.text.TextStyle
 import dev.shiqan.materialwidgets.R
 import dev.shiqan.materialwidgets.widget.theme.MaterialYouGlanceTheme
 import dev.shiqan.materialwidgets.widget.util.calendarViewIntent
+import dev.shiqan.materialwidgets.widget.util.clockAppIntent
 import dev.shiqan.materialwidgets.widget.util.isPreviewPin
 import dev.shiqan.materialwidgets.widget.util.showWidgetErrorFallback
 import java.time.LocalDateTime
@@ -106,8 +107,6 @@ class SquircleClockAppWidget : GlanceAppWidget() {
     }
 }
 
-class ToggleSquircleClockFormatAction : BaseToggleClockFormatAction(::SquircleClockAppWidget)
-
 @Composable
 fun SquircleClockWidgetContent(
     use24Hour: Boolean = false,
@@ -121,6 +120,8 @@ fun SquircleClockWidgetContent(
     val minuteText = now.format(DateTimeFormatter.ofPattern("mm", Locale.getDefault()))
     val dateText = now.format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault())).uppercase()
 
+    val clockIntent = clockAppIntent(LocalContext.current)
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = GlanceModifier.fillMaxSize(),
@@ -131,7 +132,7 @@ fun SquircleClockWidgetContent(
                 .appWidgetBackground()
                 .background(GlanceTheme.colors.primaryContainer)
                 .cornerRadius(38.dp)
-                .clickable(actionRunCallback<ToggleSquircleClockFormatAction>())
+                .clickable(actionStartActivity(clockIntent))
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally,
