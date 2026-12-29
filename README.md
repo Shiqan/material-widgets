@@ -8,6 +8,10 @@
 
 A modern, native Android widget pack built with **Kotlin**, **Jetpack Compose**, and **Jetpack Glance (`glance-material3`)**. Inspired by Material 3 Expressive design principles, all widgets dynamically inherit the system wallpaper color scheme (Monet) on Android 12+ and automatically adapt to **Light** and **Dark** themes.
 
+<a href="https://play.google.com/store/apps/details?id=dev.shiqan.materialwidgets">
+  <img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" />
+</a>
+
 [Features & Widgets](#features--widgets) · [Widget Gallery](#widget-gallery) · [Using the App](#using-the-app--permissions) · [Getting Started](#getting-started)
 
 ---
